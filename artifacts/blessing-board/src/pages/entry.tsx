@@ -5,7 +5,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { DrawingCanvas, DrawingCanvasRef } from '@/components/DrawingCanvas';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { useToast } from '@/hooks/use-toast';
 import { Eraser, CheckCircle2, ArrowLeft, ArrowRight, Loader2, Undo2, Trash2 } from 'lucide-react';
 
 const COLORS = [
@@ -37,18 +36,24 @@ export default function Entry() {
   const [isEraser, setIsEraser] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [alert, setAlert] = useState<{ icon: string; title: string; desc: string } | null>(null);
 
   useEffect(() => {
     if (isRoomError) {
-      toast({ title: '留言码无效', variant: 'destructive' });
-      setLocation('/');
+      setAlert({ icon: '🔑', title: '留言码无效', desc: '请检查留言码后重试' });
     }
-  }, [isRoomError, setLocation, toast]);
+  }, [isRoomError]);
 
   const handleSubmit = () => {
     if (!blessingRef.current || !signatureRef.current) return;
-    if (blessingRef.current.isEmpty()) { toast({ title: '写下一点什么吧！', variant: 'destructive' }); return; }
-    if (signatureRef.current.isEmpty()) { toast({ title: '别忘了签上你的名字！', variant: 'destructive' }); return; }
+    if (blessingRef.current.isEmpty()) {
+      setAlert({ icon: '✏️', title: '还没写祝福呢', desc: '在画布上写下你的祝福再提交吧！' });
+      return;
+    }
+    if (signatureRef.current.isEmpty()) {
+      setAlert({ icon: '🖊️', title: '别忘了签名', desc: '在下方签上你的大名吧！' });
+      return;
+    }
 
     setIsSubmitting(true);
     createEntry.mutate(
@@ -64,7 +69,7 @@ export default function Entry() {
         },
         onError: () => {
           setIsSubmitting(false);
-          toast({ title: '保存失败，请重试', variant: 'destructive' });
+          setAlert({ icon: '⚠️', title: '保存失败', desc: '网络好像出了点问题，请重试' });
         },
       }
     );
@@ -76,6 +81,36 @@ export default function Entry() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col animate-in fade-in duration-300">
+
+      {/* Apple-style glass alert */}
+      {alert && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setAlert(null)}
+        >
+          <div
+            className="mx-6 w-full max-w-[280px] rounded-3xl border border-white/50 bg-white/70 shadow-2xl backdrop-blur-2xl animate-in zoom-in-95 fade-in duration-200"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex flex-col items-center gap-2 px-6 pb-5 pt-7 text-center">
+              <span className="text-4xl leading-none">{alert.icon}</span>
+              <p className="mt-1 text-[17px] font-semibold tracking-tight text-gray-900">{alert.title}</p>
+              <p className="text-[13px] text-gray-500 leading-snug">{alert.desc}</p>
+            </div>
+            <div className="border-t border-black/10">
+              <button
+                className="w-full rounded-b-3xl py-3.5 text-[17px] font-semibold text-blue-500 transition-colors active:bg-black/5"
+                onClick={() => {
+                  setAlert(null);
+                  if (isRoomError) setLocation('/');
+                }}
+              >
+                确认
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Header */}
       <header className="glass-header sticky top-0 z-20 px-4 py-3 flex items-center justify-between">
