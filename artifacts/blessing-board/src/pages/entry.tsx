@@ -17,7 +17,6 @@ export default function Entry() {
   const params = useParams();
   const code = params.code as string;
   const [, setLocation] = useLocation();
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const { data: room, isLoading: isRoomLoading, isError: isRoomError } = useGetRoom(code, {
