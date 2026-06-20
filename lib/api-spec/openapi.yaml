@@ -1,22 +1,23 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Graduation blessing board API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: rooms
+  - name: entries
+  - name: gallery
+  - name: storage
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +25,182 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /rooms:
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a new room with a 4-digit code
+      responses:
+        "201":
+          description: Room created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+
+  /rooms/{code}:
+    get:
+      operationId: getRoom
+      tags: [rooms]
+      summary: Get room by code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Room found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+        "404":
+          description: Room not found
+
+  /rooms/{code}/entries:
+    get:
+      operationId: listEntries
+      tags: [entries]
+      summary: List all blessing entries for a room
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Entry"
+        "404":
+          description: Room not found
+    post:
+      operationId: createEntry
+      tags: [entries]
+      summary: Submit a blessing entry (drawing + signature)
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntryInput"
+      responses:
+        "201":
+          description: Entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Entry"
+        "404":
+          description: Room not found
+
+  /rooms/{code}/stats:
+    get:
+      operationId: getRoomStats
+      tags: [rooms]
+      summary: Get stats for a room
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Room statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomStats"
+        "404":
+          description: Room not found
+
+  /gallery/items:
+    get:
+      operationId: listGalleryItems
+      tags: [gallery]
+      summary: List gallery items (photos or videos)
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Gallery items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GalleryItem"
+    post:
+      operationId: createGalleryItem
+      tags: [gallery]
+      summary: Add a gallery item after upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GalleryItemInput"
+      responses:
+        "201":
+          description: Gallery item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryItem"
+
+  /storage/uploads/request-url:
+    post:
+      tags: [storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
+  /storage/objects/{objectPath}:
+    get:
+      tags: [storage]
+      operationId: getStorageObject
+      summary: Serve an uploaded object
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +208,94 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Room:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        createdAt:
+          type: string
+      required: [id, code, createdAt]
+
+    Entry:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomCode:
+          type: string
+        blessingImage:
+          type: string
+        signatureImage:
+          type: string
+        createdAt:
+          type: string
+      required: [id, roomCode, blessingImage, signatureImage, createdAt]
+
+    EntryInput:
+      type: object
+      properties:
+        blessingImage:
+          type: string
+        signatureImage:
+          type: string
+      required: [blessingImage, signatureImage]
+
+    RoomStats:
+      type: object
+      properties:
+        totalEntries:
+          type: integer
+        lastEntryAt:
+          type: ["string", "null"]
+      required: [totalEntries, lastEntryAt]
+
+    GalleryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        objectPath:
+          type: string
+        fileName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, type, objectPath, createdAt]
+
+    GalleryItemInput:
+      type: object
+      properties:
+        type:
+          type: string
+        objectPath:
+          type: string
+        fileName:
+          type: string
+      required: [type, objectPath]
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        contentType:
+          type: string
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
