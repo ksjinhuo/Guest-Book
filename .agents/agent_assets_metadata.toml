@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "_0XmO5G5YN_Gpy6GfdAGh"
+uri = "file://attached_assets/GuestBook_bugfix.zip"
+type = "unspecified"
+title = "GuestBook 修复文件包"
