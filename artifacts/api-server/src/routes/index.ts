@@ -4,6 +4,8 @@ import roomsRouter from "./rooms";
 import entriesRouter from "./entries";
 import galleryRouter from "./gallery";
 import storageRouter from "./storage";
+import forumRouter from "./forum";
+import devicesRouter from "./devices";
 
 const router: IRouter = Router();
 
@@ -12,5 +14,7 @@ router.use(roomsRouter);
 router.use(entriesRouter);
 router.use(galleryRouter);
 router.use(storageRouter);
+router.use(forumRouter);
+router.use(devicesRouter);
 
 export default router;

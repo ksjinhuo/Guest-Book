@@ -6,8 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './deviceHelloInput';
+export * from './deviceInfo';
 export * from './entry';
 export * from './entryInput';
+export * from './forumLoginInput';
+export * from './forumLoginResult';
+export * from './forumMessageData';
+export * from './forumMessageInput';
+export * from './forumOnlineInfo';
+export * from './forumOnlineInfoUsersItem';
+export * from './forumRegisterInput';
+export * from './forumUserData';
 export * from './galleryItem';
 export * from './galleryItemInput';
 export * from './healthStatus';

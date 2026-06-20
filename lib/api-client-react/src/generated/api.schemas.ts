@@ -60,6 +60,64 @@ export interface UploadUrlResponse {
   objectPath: string;
 }
 
+export interface ForumUserData {
+  id: number;
+  phone: string;
+  realName: string;
+  nickname: string;
+  createdAt: string;
+}
+
+export interface ForumRegisterInput {
+  phone: string;
+  realName: string;
+  nickname: string;
+  password: string;
+}
+
+export interface ForumLoginInput {
+  phone: string;
+  password: string;
+}
+
+export interface ForumLoginResult {
+  token: string;
+  user: ForumUserData;
+}
+
+export interface ForumMessageData {
+  id: number;
+  userId: number;
+  nickname: string;
+  realName: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface ForumMessageInput {
+  content: string;
+}
+
+export type ForumOnlineInfoUsersItem = {
+  nickname: string;
+  realName: string;
+};
+
+export interface ForumOnlineInfo {
+  count: number;
+  users: ForumOnlineInfoUsersItem[];
+}
+
+export interface DeviceInfo {
+  name: string;
+  lastSeen: string;
+}
+
+export interface DeviceHelloInput {
+  deviceId: string;
+  name: string;
+}
+
 export type ListGalleryItemsParams = {
 type?: string;
 };

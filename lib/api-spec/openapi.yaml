@@ -12,6 +12,8 @@ tags:
   - name: entries
   - name: gallery
   - name: storage
+  - name: forum
+  - name: devices
 paths:
   /healthz:
     get:
@@ -201,6 +203,140 @@ paths:
         "200":
           description: Object content
 
+  /forum/register:
+    post:
+      operationId: registerForumUser
+      tags: [forum]
+      summary: Register a forum account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumRegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumUserData"
+        "409":
+          description: Phone already registered
+
+  /forum/login:
+    post:
+      operationId: loginForumUser
+      tags: [forum]
+      summary: Login to the forum
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumLoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumLoginResult"
+        "401":
+          description: Invalid credentials
+
+  /forum/messages:
+    get:
+      operationId: listForumMessages
+      tags: [forum]
+      summary: List recent forum messages
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ForumMessageData"
+    post:
+      operationId: createForumMessage
+      tags: [forum]
+      summary: Send a message (auth required via Authorization header)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumMessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumMessageData"
+
+  /forum/online:
+    get:
+      operationId: getForumOnline
+      tags: [forum]
+      summary: Get online users in forum
+      responses:
+        "200":
+          description: Online users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumOnlineInfo"
+
+  /forum/heartbeat:
+    post:
+      operationId: forumHeartbeat
+      tags: [forum]
+      summary: Update forum presence (auth required)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /devices:
+    get:
+      operationId: listDevices
+      tags: [devices]
+      summary: List currently online devices
+      responses:
+        "200":
+          description: Online devices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeviceInfo"
+
+  /devices/hello:
+    post:
+      operationId: announceDevice
+      tags: [devices]
+      summary: Announce or refresh device presence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceHelloInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
 components:
   schemas:
     HealthStatus:
@@ -213,89 +349,143 @@ components:
     Room:
       type: object
       properties:
-        id:
-          type: integer
-        code:
-          type: string
-        createdAt:
-          type: string
+        id: { type: integer }
+        code: { type: string }
+        createdAt: { type: string }
       required: [id, code, createdAt]
 
     Entry:
       type: object
       properties:
-        id:
-          type: integer
-        roomCode:
-          type: string
-        blessingImage:
-          type: string
-        signatureImage:
-          type: string
-        createdAt:
-          type: string
+        id: { type: integer }
+        roomCode: { type: string }
+        blessingImage: { type: string }
+        signatureImage: { type: string }
+        createdAt: { type: string }
       required: [id, roomCode, blessingImage, signatureImage, createdAt]
 
     EntryInput:
       type: object
       properties:
-        blessingImage:
-          type: string
-        signatureImage:
-          type: string
+        blessingImage: { type: string }
+        signatureImage: { type: string }
       required: [blessingImage, signatureImage]
 
     RoomStats:
       type: object
       properties:
-        totalEntries:
-          type: integer
-        lastEntryAt:
-          type: ["string", "null"]
+        totalEntries: { type: integer }
+        lastEntryAt: { type: ["string", "null"] }
       required: [totalEntries, lastEntryAt]
 
     GalleryItem:
       type: object
       properties:
-        id:
-          type: integer
-        type:
-          type: string
-        objectPath:
-          type: string
-        fileName:
-          type: ["string", "null"]
-        createdAt:
-          type: string
+        id: { type: integer }
+        type: { type: string }
+        objectPath: { type: string }
+        fileName: { type: ["string", "null"] }
+        createdAt: { type: string }
       required: [id, type, objectPath, createdAt]
 
     GalleryItemInput:
       type: object
       properties:
-        type:
-          type: string
-        objectPath:
-          type: string
-        fileName:
-          type: string
+        type: { type: string }
+        objectPath: { type: string }
+        fileName: { type: string }
       required: [type, objectPath]
 
     UploadUrlRequest:
       type: object
       required: [name, size, contentType]
       properties:
-        name:
-          type: string
-        size:
-          type: integer
-        contentType:
-          type: string
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
 
     UploadUrlResponse:
       type: object
       required: [uploadURL, objectPath]
       properties:
-        uploadURL:
-          type: string
-        objectPath:
-          type: string
+        uploadURL: { type: string }
+        objectPath: { type: string }
+
+    ForumUserData:
+      type: object
+      properties:
+        id: { type: integer }
+        phone: { type: string }
+        realName: { type: string }
+        nickname: { type: string }
+        createdAt: { type: string }
+      required: [id, phone, realName, nickname, createdAt]
+
+    ForumRegisterInput:
+      type: object
+      properties:
+        phone: { type: string }
+        realName: { type: string }
+        nickname: { type: string }
+        password: { type: string }
+      required: [phone, realName, nickname, password]
+
+    ForumLoginInput:
+      type: object
+      properties:
+        phone: { type: string }
+        password: { type: string }
+      required: [phone, password]
+
+    ForumLoginResult:
+      type: object
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/ForumUserData"
+      required: [token, user]
+
+    ForumMessageData:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        nickname: { type: string }
+        realName: { type: string }
+        content: { type: string }
+        createdAt: { type: string }
+      required: [id, userId, nickname, realName, content, createdAt]
+
+    ForumMessageInput:
+      type: object
+      properties:
+        content: { type: string }
+      required: [content]
+
+    ForumOnlineInfo:
+      type: object
+      properties:
+        count: { type: integer }
+        users:
+          type: array
+          items:
+            type: object
+            properties:
+              nickname: { type: string }
+              realName: { type: string }
+            required: [nickname, realName]
+      required: [count, users]
+
+    DeviceInfo:
+      type: object
+      properties:
+        name: { type: string }
+        lastSeen: { type: string }
+      required: [name, lastSeen]
+
+    DeviceHelloInput:
+      type: object
+      properties:
+        deviceId: { type: string }
+        name: { type: string }
+      required: [deviceId, name]

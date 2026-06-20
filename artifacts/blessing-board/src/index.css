@@ -278,3 +278,14 @@
 @layer utilities {
   input[type="search"]::-webkit-search-cancel-button { @apply hidden; }
 }
+
+/* ─── Forum panel inputs ─────────────────────────────────── */
+.forum-input {
+  @apply w-full rounded-2xl border border-black/10 bg-white/60 px-4 py-2.5 text-sm outline-none;
+  @apply focus:ring-2 focus:ring-primary/30 placeholder:text-foreground/30 transition-all duration-150;
+}
+
+/* ─── Glass button ───────────────────────────────────────── */
+.glass-btn {
+  @apply bg-white/40 hover:bg-white/60 backdrop-blur-sm border border-white/50 transition-all duration-150 active:scale-95;
+}

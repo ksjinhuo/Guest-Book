@@ -123,3 +123,99 @@ export const GetStorageObjectParams = zod.object({
 })
 
 
+/**
+ * @summary Register a forum account
+ */
+export const RegisterForumUserBody = zod.object({
+  "phone": zod.string(),
+  "realName": zod.string(),
+  "nickname": zod.string(),
+  "password": zod.string()
+})
+
+
+/**
+ * @summary Login to the forum
+ */
+export const LoginForumUserBody = zod.object({
+  "phone": zod.string(),
+  "password": zod.string()
+})
+
+export const LoginForumUserResponse = zod.object({
+  "token": zod.string(),
+  "user": zod.object({
+  "id": zod.number(),
+  "phone": zod.string(),
+  "realName": zod.string(),
+  "nickname": zod.string(),
+  "createdAt": zod.string()
+})
+})
+
+
+/**
+ * @summary List recent forum messages
+ */
+export const ListForumMessagesResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "nickname": zod.string(),
+  "realName": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListForumMessagesResponse = zod.array(ListForumMessagesResponseItem)
+
+
+/**
+ * @summary Send a message (auth required via Authorization header)
+ */
+export const CreateForumMessageBody = zod.object({
+  "content": zod.string()
+})
+
+
+/**
+ * @summary Get online users in forum
+ */
+export const GetForumOnlineResponse = zod.object({
+  "count": zod.number(),
+  "users": zod.array(zod.object({
+  "nickname": zod.string(),
+  "realName": zod.string()
+}))
+})
+
+
+/**
+ * @summary Update forum presence (auth required)
+ */
+export const ForumHeartbeatResponse = zod.object({
+  "status": zod.string()
+})
+
+
+/**
+ * @summary List currently online devices
+ */
+export const ListDevicesResponseItem = zod.object({
+  "name": zod.string(),
+  "lastSeen": zod.string()
+})
+export const ListDevicesResponse = zod.array(ListDevicesResponseItem)
+
+
+/**
+ * @summary Announce or refresh device presence
+ */
+export const AnnounceDeviceBody = zod.object({
+  "deviceId": zod.string(),
+  "name": zod.string()
+})
+
+export const AnnounceDeviceResponse = zod.object({
+  "status": zod.string()
+})
+
+

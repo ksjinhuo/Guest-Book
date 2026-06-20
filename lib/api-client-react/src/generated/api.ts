@@ -20,8 +20,17 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  DeviceHelloInput,
+  DeviceInfo,
   Entry,
   EntryInput,
+  ForumLoginInput,
+  ForumLoginResult,
+  ForumMessageData,
+  ForumMessageInput,
+  ForumOnlineInfo,
+  ForumRegisterInput,
+  ForumUserData,
   GalleryItem,
   GalleryItemInput,
   HealthStatus,
@@ -796,4 +805,589 @@ export function useGetStorageObject<TData = Awaited<ReturnType<typeof getStorage
 
 
 
+
+export const getRegisterForumUserUrl = () => {
+
+
+
+
+  return `/api/forum/register`
+}
+
+/**
+ * @summary Register a forum account
+ */
+export const registerForumUser = async (forumRegisterInput: ForumRegisterInput, options?: RequestInit): Promise<ForumUserData> => {
+
+  return customFetch<ForumUserData>(getRegisterForumUserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      forumRegisterInput,)
+  }
+);}
+
+
+
+
+export const getRegisterForumUserMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerForumUser>>, TError,{data: BodyType<ForumRegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerForumUser>>, TError,{data: BodyType<ForumRegisterInput>}, TContext> => {
+
+const mutationKey = ['registerForumUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerForumUser>>, {data: BodyType<ForumRegisterInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  registerForumUser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterForumUserMutationResult = NonNullable<Awaited<ReturnType<typeof registerForumUser>>>
+    export type RegisterForumUserMutationBody = BodyType<ForumRegisterInput>
+    export type RegisterForumUserMutationError = ErrorType<void>
+
+    /**
+ * @summary Register a forum account
+ */
+export const useRegisterForumUser = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerForumUser>>, TError,{data: BodyType<ForumRegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof registerForumUser>>,
+        TError,
+        {data: BodyType<ForumRegisterInput>},
+        TContext
+      > => {
+      return useMutation(getRegisterForumUserMutationOptions(options));
+    }
+
+export const getLoginForumUserUrl = () => {
+
+
+
+
+  return `/api/forum/login`
+}
+
+/**
+ * @summary Login to the forum
+ */
+export const loginForumUser = async (forumLoginInput: ForumLoginInput, options?: RequestInit): Promise<ForumLoginResult> => {
+
+  return customFetch<ForumLoginResult>(getLoginForumUserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      forumLoginInput,)
+  }
+);}
+
+
+
+
+export const getLoginForumUserMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginForumUser>>, TError,{data: BodyType<ForumLoginInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof loginForumUser>>, TError,{data: BodyType<ForumLoginInput>}, TContext> => {
+
+const mutationKey = ['loginForumUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginForumUser>>, {data: BodyType<ForumLoginInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  loginForumUser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoginForumUserMutationResult = NonNullable<Awaited<ReturnType<typeof loginForumUser>>>
+    export type LoginForumUserMutationBody = BodyType<ForumLoginInput>
+    export type LoginForumUserMutationError = ErrorType<void>
+
+    /**
+ * @summary Login to the forum
+ */
+export const useLoginForumUser = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginForumUser>>, TError,{data: BodyType<ForumLoginInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof loginForumUser>>,
+        TError,
+        {data: BodyType<ForumLoginInput>},
+        TContext
+      > => {
+      return useMutation(getLoginForumUserMutationOptions(options));
+    }
+
+export const getListForumMessagesUrl = () => {
+
+
+
+
+  return `/api/forum/messages`
+}
+
+/**
+ * @summary List recent forum messages
+ */
+export const listForumMessages = async ( options?: RequestInit): Promise<ForumMessageData[]> => {
+
+  return customFetch<ForumMessageData[]>(getListForumMessagesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListForumMessagesQueryKey = () => {
+    return [
+    `/api/forum/messages`
+    ] as const;
+    }
+
+
+export const getListForumMessagesQueryOptions = <TData = Awaited<ReturnType<typeof listForumMessages>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listForumMessages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListForumMessagesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listForumMessages>>> = ({ signal }) => listForumMessages({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listForumMessages>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListForumMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof listForumMessages>>>
+export type ListForumMessagesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List recent forum messages
+ */
+
+export function useListForumMessages<TData = Awaited<ReturnType<typeof listForumMessages>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listForumMessages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListForumMessagesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateForumMessageUrl = () => {
+
+
+
+
+  return `/api/forum/messages`
+}
+
+/**
+ * @summary Send a message (auth required via Authorization header)
+ */
+export const createForumMessage = async (forumMessageInput: ForumMessageInput, options?: RequestInit): Promise<ForumMessageData> => {
+
+  return customFetch<ForumMessageData>(getCreateForumMessageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      forumMessageInput,)
+  }
+);}
+
+
+
+
+export const getCreateForumMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createForumMessage>>, TError,{data: BodyType<ForumMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createForumMessage>>, TError,{data: BodyType<ForumMessageInput>}, TContext> => {
+
+const mutationKey = ['createForumMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createForumMessage>>, {data: BodyType<ForumMessageInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createForumMessage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateForumMessageMutationResult = NonNullable<Awaited<ReturnType<typeof createForumMessage>>>
+    export type CreateForumMessageMutationBody = BodyType<ForumMessageInput>
+    export type CreateForumMessageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Send a message (auth required via Authorization header)
+ */
+export const useCreateForumMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createForumMessage>>, TError,{data: BodyType<ForumMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createForumMessage>>,
+        TError,
+        {data: BodyType<ForumMessageInput>},
+        TContext
+      > => {
+      return useMutation(getCreateForumMessageMutationOptions(options));
+    }
+
+export const getGetForumOnlineUrl = () => {
+
+
+
+
+  return `/api/forum/online`
+}
+
+/**
+ * @summary Get online users in forum
+ */
+export const getForumOnline = async ( options?: RequestInit): Promise<ForumOnlineInfo> => {
+
+  return customFetch<ForumOnlineInfo>(getGetForumOnlineUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetForumOnlineQueryKey = () => {
+    return [
+    `/api/forum/online`
+    ] as const;
+    }
+
+
+export const getGetForumOnlineQueryOptions = <TData = Awaited<ReturnType<typeof getForumOnline>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getForumOnline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetForumOnlineQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getForumOnline>>> = ({ signal }) => getForumOnline({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getForumOnline>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetForumOnlineQueryResult = NonNullable<Awaited<ReturnType<typeof getForumOnline>>>
+export type GetForumOnlineQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get online users in forum
+ */
+
+export function useGetForumOnline<TData = Awaited<ReturnType<typeof getForumOnline>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getForumOnline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetForumOnlineQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getForumHeartbeatUrl = () => {
+
+
+
+
+  return `/api/forum/heartbeat`
+}
+
+/**
+ * @summary Update forum presence (auth required)
+ */
+export const forumHeartbeat = async ( options?: RequestInit): Promise<HealthStatus> => {
+
+  return customFetch<HealthStatus>(getForumHeartbeatUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getForumHeartbeatMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forumHeartbeat>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof forumHeartbeat>>, TError,void, TContext> => {
+
+const mutationKey = ['forumHeartbeat'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof forumHeartbeat>>, void> = () => {
+
+
+          return  forumHeartbeat(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ForumHeartbeatMutationResult = NonNullable<Awaited<ReturnType<typeof forumHeartbeat>>>
+
+    export type ForumHeartbeatMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update forum presence (auth required)
+ */
+export const useForumHeartbeat = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forumHeartbeat>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof forumHeartbeat>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getForumHeartbeatMutationOptions(options));
+    }
+
+export const getListDevicesUrl = () => {
+
+
+
+
+  return `/api/devices`
+}
+
+/**
+ * @summary List currently online devices
+ */
+export const listDevices = async ( options?: RequestInit): Promise<DeviceInfo[]> => {
+
+  return customFetch<DeviceInfo[]>(getListDevicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListDevicesQueryKey = () => {
+    return [
+    `/api/devices`
+    ] as const;
+    }
+
+
+export const getListDevicesQueryOptions = <TData = Awaited<ReturnType<typeof listDevices>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDevices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListDevicesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listDevices>>> = ({ signal }) => listDevices({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listDevices>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListDevicesQueryResult = NonNullable<Awaited<ReturnType<typeof listDevices>>>
+export type ListDevicesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List currently online devices
+ */
+
+export function useListDevices<TData = Awaited<ReturnType<typeof listDevices>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDevices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListDevicesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAnnounceDeviceUrl = () => {
+
+
+
+
+  return `/api/devices/hello`
+}
+
+/**
+ * @summary Announce or refresh device presence
+ */
+export const announceDevice = async (deviceHelloInput: DeviceHelloInput, options?: RequestInit): Promise<HealthStatus> => {
+
+  return customFetch<HealthStatus>(getAnnounceDeviceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      deviceHelloInput,)
+  }
+);}
+
+
+
+
+export const getAnnounceDeviceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof announceDevice>>, TError,{data: BodyType<DeviceHelloInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof announceDevice>>, TError,{data: BodyType<DeviceHelloInput>}, TContext> => {
+
+const mutationKey = ['announceDevice'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof announceDevice>>, {data: BodyType<DeviceHelloInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  announceDevice(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnnounceDeviceMutationResult = NonNullable<Awaited<ReturnType<typeof announceDevice>>>
+    export type AnnounceDeviceMutationBody = BodyType<DeviceHelloInput>
+    export type AnnounceDeviceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Announce or refresh device presence
+ */
+export const useAnnounceDevice = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof announceDevice>>, TError,{data: BodyType<DeviceHelloInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof announceDevice>>,
+        TError,
+        {data: BodyType<DeviceHelloInput>},
+        TContext
+      > => {
+      return useMutation(getAnnounceDeviceMutationOptions(options));
+    }
 
