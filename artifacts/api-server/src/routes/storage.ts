@@ -1,6 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
-import multer from "multer";
+import Busboy from "busboy";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
@@ -10,35 +10,44 @@ import { ObjectPermission } from "../lib/objectAcl";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 200 * 1024 * 1024 } });
 
 /**
  * POST /storage/uploads/file
  *
- * Upload a file directly to object storage via the server (avoids CORS on GCS presigned URLs).
+ * Streams the uploaded file directly to GCS without buffering in memory.
  * Accepts multipart/form-data with a single "file" field.
  */
-router.post(
-  "/storage/uploads/file",
-  upload.single("file"),
-  async (req: Request, res: Response) => {
-    if (!req.file) {
-      res.status(400).json({ error: "No file uploaded" });
-      return;
-    }
-    try {
-      const stream = Readable.from(req.file.buffer);
-      const objectPath = await objectStorageService.uploadFileStream(
-        stream,
-        req.file.mimetype,
-      );
-      res.json({ objectPath });
-    } catch (error) {
-      req.log.error({ err: error }, "Error uploading file");
-      res.status(500).json({ error: "Failed to upload file" });
-    }
-  },
-);
+router.post("/storage/uploads/file", async (req: Request, res: Response) => {
+  try {
+    const objectPath = await new Promise<string>((resolve, reject) => {
+      const bb = Busboy({ headers: req.headers });
+      let fileHandled = false;
+
+      bb.on("file", (_field, fileStream, info) => {
+        fileHandled = true;
+        objectStorageService
+          .uploadFileStream(fileStream, info.mimeType)
+          .then(resolve)
+          .catch((err) => {
+            fileStream.resume();
+            reject(err);
+          });
+      });
+
+      bb.on("finish", () => {
+        if (!fileHandled) reject(new Error("No file field found"));
+      });
+
+      bb.on("error", reject);
+      req.pipe(bb);
+    });
+
+    res.json({ objectPath });
+  } catch (error) {
+    req.log.error({ err: error }, "Error uploading file");
+    res.status(500).json({ error: "Failed to upload file" });
+  }
+});
 
 /**
  * POST /storage/uploads/request-url
