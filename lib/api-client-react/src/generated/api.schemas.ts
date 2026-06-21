@@ -118,6 +118,36 @@ export interface DeviceHelloInput {
   name: string;
 }
 
+export interface AdminVerifyInput {
+  password: string;
+}
+
+export interface AdminTokenResult {
+  token: string;
+}
+
+export interface GalleryRequestData {
+  id: number;
+  type: string;
+  objectPath: string;
+  /** @nullable */
+  fileName?: string | null;
+  requesterName: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface GalleryRequestInput {
+  type: string;
+  objectPath: string;
+  fileName?: string;
+  requesterName: string;
+}
+
+export interface GalleryRequestUpdateInput {
+  action: string;
+}
+
 export type ListGalleryItemsParams = {
 type?: string;
 };

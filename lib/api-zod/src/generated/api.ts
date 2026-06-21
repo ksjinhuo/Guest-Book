@@ -124,6 +124,90 @@ export const GetStorageObjectParams = zod.object({
 
 
 /**
+ * @summary Verify admin password
+ */
+export const VerifyAdminBody = zod.object({
+  "password": zod.string()
+})
+
+export const VerifyAdminResponse = zod.object({
+  "token": zod.string()
+})
+
+
+/**
+ * @summary List all gallery upload requests (admin)
+ */
+export const ListGalleryRequestsResponseItem = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "objectPath": zod.string(),
+  "fileName": zod.string().nullish(),
+  "requesterName": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListGalleryRequestsResponse = zod.array(ListGalleryRequestsResponseItem)
+
+
+/**
+ * @summary Submit an upload request for admin approval
+ */
+export const CreateGalleryRequestBody = zod.object({
+  "type": zod.string(),
+  "objectPath": zod.string(),
+  "fileName": zod.string().optional(),
+  "requesterName": zod.string()
+})
+
+
+/**
+ * @summary Approve or reject a gallery upload request (admin)
+ */
+export const UpdateGalleryRequestParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateGalleryRequestBody = zod.object({
+  "action": zod.string()
+})
+
+export const UpdateGalleryRequestResponse = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "objectPath": zod.string(),
+  "fileName": zod.string().nullish(),
+  "requesterName": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a gallery item (admin)
+ */
+export const DeleteGalleryItemParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteGalleryItemResponse = zod.object({
+  "status": zod.string()
+})
+
+
+/**
+ * @summary Delete a forum message (admin)
+ */
+export const DeleteForumMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteForumMessageResponse = zod.object({
+  "status": zod.string()
+})
+
+
+/**
  * @summary Register a forum account
  */
 export const RegisterForumUserBody = zod.object({

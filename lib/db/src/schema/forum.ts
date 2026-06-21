@@ -8,6 +8,7 @@ export const forumUsersTable = pgTable("forum_users", {
   realName: text("real_name").notNull(),
   nickname: text("nickname").notNull(),
   passwordHash: text("password_hash").notNull(),
+  avatar: text("avatar"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

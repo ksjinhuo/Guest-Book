@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminTokenResult,
+  AdminVerifyInput,
   DeviceHelloInput,
   DeviceInfo,
   Entry,
@@ -33,6 +35,9 @@ import type {
   ForumUserData,
   GalleryItem,
   GalleryItemInput,
+  GalleryRequestData,
+  GalleryRequestInput,
+  GalleryRequestUpdateInput,
   HealthStatus,
   ListGalleryItemsParams,
   Room,
@@ -805,6 +810,437 @@ export function useGetStorageObject<TData = Awaited<ReturnType<typeof getStorage
 
 
 
+
+export const getVerifyAdminUrl = () => {
+
+
+
+
+  return `/api/admin/verify`
+}
+
+/**
+ * @summary Verify admin password
+ */
+export const verifyAdmin = async (adminVerifyInput: AdminVerifyInput, options?: RequestInit): Promise<AdminTokenResult> => {
+
+  return customFetch<AdminTokenResult>(getVerifyAdminUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminVerifyInput,)
+  }
+);}
+
+
+
+
+export const getVerifyAdminMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyAdmin>>, TError,{data: BodyType<AdminVerifyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyAdmin>>, TError,{data: BodyType<AdminVerifyInput>}, TContext> => {
+
+const mutationKey = ['verifyAdmin'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyAdmin>>, {data: BodyType<AdminVerifyInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyAdmin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyAdminMutationResult = NonNullable<Awaited<ReturnType<typeof verifyAdmin>>>
+    export type VerifyAdminMutationBody = BodyType<AdminVerifyInput>
+    export type VerifyAdminMutationError = ErrorType<void>
+
+    /**
+ * @summary Verify admin password
+ */
+export const useVerifyAdmin = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyAdmin>>, TError,{data: BodyType<AdminVerifyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyAdmin>>,
+        TError,
+        {data: BodyType<AdminVerifyInput>},
+        TContext
+      > => {
+      return useMutation(getVerifyAdminMutationOptions(options));
+    }
+
+export const getListGalleryRequestsUrl = () => {
+
+
+
+
+  return `/api/gallery/requests`
+}
+
+/**
+ * @summary List all gallery upload requests (admin)
+ */
+export const listGalleryRequests = async ( options?: RequestInit): Promise<GalleryRequestData[]> => {
+
+  return customFetch<GalleryRequestData[]>(getListGalleryRequestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListGalleryRequestsQueryKey = () => {
+    return [
+    `/api/gallery/requests`
+    ] as const;
+    }
+
+
+export const getListGalleryRequestsQueryOptions = <TData = Awaited<ReturnType<typeof listGalleryRequests>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGalleryRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGalleryRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGalleryRequests>>> = ({ signal }) => listGalleryRequests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGalleryRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListGalleryRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listGalleryRequests>>>
+export type ListGalleryRequestsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all gallery upload requests (admin)
+ */
+
+export function useListGalleryRequests<TData = Awaited<ReturnType<typeof listGalleryRequests>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGalleryRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListGalleryRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateGalleryRequestUrl = () => {
+
+
+
+
+  return `/api/gallery/requests`
+}
+
+/**
+ * @summary Submit an upload request for admin approval
+ */
+export const createGalleryRequest = async (galleryRequestInput: GalleryRequestInput, options?: RequestInit): Promise<GalleryRequestData> => {
+
+  return customFetch<GalleryRequestData>(getCreateGalleryRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      galleryRequestInput,)
+  }
+);}
+
+
+
+
+export const getCreateGalleryRequestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGalleryRequest>>, TError,{data: BodyType<GalleryRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createGalleryRequest>>, TError,{data: BodyType<GalleryRequestInput>}, TContext> => {
+
+const mutationKey = ['createGalleryRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createGalleryRequest>>, {data: BodyType<GalleryRequestInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createGalleryRequest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateGalleryRequestMutationResult = NonNullable<Awaited<ReturnType<typeof createGalleryRequest>>>
+    export type CreateGalleryRequestMutationBody = BodyType<GalleryRequestInput>
+    export type CreateGalleryRequestMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Submit an upload request for admin approval
+ */
+export const useCreateGalleryRequest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGalleryRequest>>, TError,{data: BodyType<GalleryRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createGalleryRequest>>,
+        TError,
+        {data: BodyType<GalleryRequestInput>},
+        TContext
+      > => {
+      return useMutation(getCreateGalleryRequestMutationOptions(options));
+    }
+
+export const getUpdateGalleryRequestUrl = (id: number,) => {
+
+
+
+
+  return `/api/gallery/requests/${id}`
+}
+
+/**
+ * @summary Approve or reject a gallery upload request (admin)
+ */
+export const updateGalleryRequest = async (id: number,
+    galleryRequestUpdateInput: GalleryRequestUpdateInput, options?: RequestInit): Promise<GalleryRequestData> => {
+
+  return customFetch<GalleryRequestData>(getUpdateGalleryRequestUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      galleryRequestUpdateInput,)
+  }
+);}
+
+
+
+
+export const getUpdateGalleryRequestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGalleryRequest>>, TError,{id: number;data: BodyType<GalleryRequestUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateGalleryRequest>>, TError,{id: number;data: BodyType<GalleryRequestUpdateInput>}, TContext> => {
+
+const mutationKey = ['updateGalleryRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateGalleryRequest>>, {id: number;data: BodyType<GalleryRequestUpdateInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateGalleryRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateGalleryRequestMutationResult = NonNullable<Awaited<ReturnType<typeof updateGalleryRequest>>>
+    export type UpdateGalleryRequestMutationBody = BodyType<GalleryRequestUpdateInput>
+    export type UpdateGalleryRequestMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Approve or reject a gallery upload request (admin)
+ */
+export const useUpdateGalleryRequest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGalleryRequest>>, TError,{id: number;data: BodyType<GalleryRequestUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateGalleryRequest>>,
+        TError,
+        {id: number;data: BodyType<GalleryRequestUpdateInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateGalleryRequestMutationOptions(options));
+    }
+
+export const getDeleteGalleryItemUrl = (id: number,) => {
+
+
+
+
+  return `/api/gallery/items/${id}`
+}
+
+/**
+ * @summary Delete a gallery item (admin)
+ */
+export const deleteGalleryItem = async (id: number, options?: RequestInit): Promise<HealthStatus> => {
+
+  return customFetch<HealthStatus>(getDeleteGalleryItemUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteGalleryItemMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteGalleryItem>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteGalleryItem>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteGalleryItem'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteGalleryItem>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteGalleryItem(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteGalleryItemMutationResult = NonNullable<Awaited<ReturnType<typeof deleteGalleryItem>>>
+
+    export type DeleteGalleryItemMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a gallery item (admin)
+ */
+export const useDeleteGalleryItem = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteGalleryItem>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteGalleryItem>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteGalleryItemMutationOptions(options));
+    }
+
+export const getDeleteForumMessageUrl = (id: number,) => {
+
+
+
+
+  return `/api/forum/messages/${id}`
+}
+
+/**
+ * @summary Delete a forum message (admin)
+ */
+export const deleteForumMessage = async (id: number, options?: RequestInit): Promise<HealthStatus> => {
+
+  return customFetch<HealthStatus>(getDeleteForumMessageUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteForumMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteForumMessage>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteForumMessage>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteForumMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteForumMessage>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteForumMessage(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteForumMessageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteForumMessage>>>
+
+    export type DeleteForumMessageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a forum message (admin)
+ */
+export const useDeleteForumMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteForumMessage>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteForumMessage>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteForumMessageMutationOptions(options));
+    }
 
 export const getRegisterForumUserUrl = () => {
 

@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminTokenResult';
+export * from './adminVerifyInput';
 export * from './deviceHelloInput';
 export * from './deviceInfo';
 export * from './entry';
@@ -20,6 +22,9 @@ export * from './forumRegisterInput';
 export * from './forumUserData';
 export * from './galleryItem';
 export * from './galleryItemInput';
+export * from './galleryRequestData';
+export * from './galleryRequestInput';
+export * from './galleryRequestUpdateInput';
 export * from './healthStatus';
 export * from './listGalleryItemsParams';
 export * from './room';

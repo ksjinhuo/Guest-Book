@@ -203,6 +203,122 @@ paths:
         "200":
           description: Object content
 
+  /admin/verify:
+    post:
+      operationId: verifyAdmin
+      tags: [admin]
+      summary: Verify admin password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminVerifyInput"
+      responses:
+        "200":
+          description: Admin token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTokenResult"
+        "401":
+          description: Wrong password
+
+  /gallery/requests:
+    get:
+      operationId: listGalleryRequests
+      tags: [gallery]
+      summary: List all gallery upload requests (admin)
+      responses:
+        "200":
+          description: Requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GalleryRequestData"
+    post:
+      operationId: createGalleryRequest
+      tags: [gallery]
+      summary: Submit an upload request for admin approval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GalleryRequestInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryRequestData"
+
+  /gallery/requests/{id}:
+    patch:
+      operationId: updateGalleryRequest
+      tags: [gallery]
+      summary: Approve or reject a gallery upload request (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GalleryRequestUpdateInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryRequestData"
+
+  /gallery/items/{id}:
+    delete:
+      operationId: deleteGalleryItem
+      tags: [gallery]
+      summary: Delete a gallery item (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /forum/messages/{id}:
+    delete:
+      operationId: deleteForumMessage
+      tags: [forum]
+      summary: Delete a forum message (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
   /forum/register:
     post:
       operationId: registerForumUser
@@ -489,3 +605,42 @@ components:
         deviceId: { type: string }
         name: { type: string }
       required: [deviceId, name]
+
+    AdminVerifyInput:
+      type: object
+      properties:
+        password: { type: string }
+      required: [password]
+
+    AdminTokenResult:
+      type: object
+      properties:
+        token: { type: string }
+      required: [token]
+
+    GalleryRequestData:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        objectPath: { type: string }
+        fileName: { type: ["string", "null"] }
+        requesterName: { type: string }
+        status: { type: string }
+        createdAt: { type: string }
+      required: [id, type, objectPath, requesterName, status, createdAt]
+
+    GalleryRequestInput:
+      type: object
+      properties:
+        type: { type: string }
+        objectPath: { type: string }
+        fileName: { type: string }
+        requesterName: { type: string }
+      required: [type, objectPath, requesterName]
+
+    GalleryRequestUpdateInput:
+      type: object
+      properties:
+        action: { type: string }
+      required: [action]

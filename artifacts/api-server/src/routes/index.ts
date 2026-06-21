@@ -6,6 +6,7 @@ import galleryRouter from "./gallery";
 import storageRouter from "./storage";
 import forumRouter from "./forum";
 import devicesRouter from "./devices";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(galleryRouter);
 router.use(storageRouter);
 router.use(forumRouter);
 router.use(devicesRouter);
+router.use(adminRouter);
 
 export default router;

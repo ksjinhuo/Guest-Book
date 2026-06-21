@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { useCreateRoom } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowRight, BookOpen, PenTool, Sparkles, Images, Monitor, Smartphone, Tablet, Globe } from 'lucide-react';
+import { ArrowRight, BookOpen, PenTool, Sparkles, Images, Monitor, Smartphone, Globe, X, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme, THEMES, ThemeName } from '@/contexts/ThemeContext';
 import ForumPanel from '@/components/ForumPanel';
+import { setAdminToken, useIsAdmin } from '@/lib/adminState';
 
 function useCountdown(targetDate: Date) {
   const [timeLeft, setTimeLeft] = useState(() => Math.max(0, targetDate.getTime() - Date.now()));
@@ -26,9 +27,50 @@ function useCountdown(targetDate: Date) {
 interface DeviceInfo { name: string; lastSeen: string; }
 
 function DeviceIcon({ name }: { name: string }) {
-  if (/iPhone|Android|iPad/.test(name)) return <Smartphone className="w-4 h-4 text-primary/70" />;
+  if (/iPhone|Android/.test(name)) return <Smartphone className="w-4 h-4 text-primary/70" />;
+  if (/iPad/.test(name)) return <Monitor className="w-4 h-4 text-primary/70" />;
   if (/Mac|Windows|Linux/.test(name)) return <Monitor className="w-4 h-4 text-primary/70" />;
   return <Globe className="w-4 h-4 text-primary/70" />;
+}
+
+// ─── Admin Password Modal ─────────────────────────────────────────────────────
+function AdminModal({ onClose }: { onClose: () => void }) {
+  const [pwd, setPwd] = useState('');
+  const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr(''); setLoading(true);
+    try {
+      const r = await fetch('/api/admin/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pwd }) });
+      const data = await r.json();
+      if (!r.ok) { setErr('密码错误'); return; }
+      setAdminToken(data.token);
+      onClose();
+    } catch { setErr('验证失败，请重试'); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[300] flex items-center justify-center p-6 bg-black/30 backdrop-blur-sm animate-in fade-in duration-200" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="w-full max-w-xs bg-white/90 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/60 p-6 animate-in zoom-in-95 duration-200">
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-amber-500" />
+            <h2 className="font-bold text-lg">管理员验证</h2>
+          </div>
+          <button onClick={onClose} className="glass-btn p-1.5 rounded-full"><X className="w-4 h-4" /></button>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <input className="forum-input" type="password" placeholder="输入管理员密码" value={pwd} onChange={e => setPwd(e.target.value)} autoFocus required />
+          {err && <p className="text-xs text-red-500 text-center">{err}</p>}
+          <Button type="submit" className="w-full rounded-2xl h-11 font-bold" disabled={loading}>
+            {loading ? '验证中...' : '进入管理员模式'}
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
 }
 
 export default function Home() {
@@ -38,6 +80,22 @@ export default function Home() {
   const [viewCode, setViewCode] = useState('');
   const { theme, setTheme } = useTheme();
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const isAdmin = useIsAdmin();
+
+  // Admin trigger: click title 5 times within 3 seconds
+  const clickCountRef = useRef(0);
+  const clickTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const handleTitleClick = () => {
+    clickCountRef.current += 1;
+    clearTimeout(clickTimerRef.current);
+    if (clickCountRef.current >= 5) {
+      clickCountRef.current = 0;
+      setShowAdminModal(true);
+    } else {
+      clickTimerRef.current = setTimeout(() => { clickCountRef.current = 0; }, 3000);
+    }
+  };
 
   const examDate = new Date('2026-06-22T00:00:00');
   const cd = useCountdown(examDate);
@@ -69,6 +127,7 @@ export default function Home() {
   return (
     <>
       <ForumPanel />
+      {showAdminModal && <AdminModal onClose={() => setShowAdminModal(false)} />}
 
       <div className="min-h-[100dvh] flex flex-col items-center justify-center p-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
@@ -81,6 +140,16 @@ export default function Home() {
           ))}
         </div>
 
+        {/* Admin banner */}
+        {isAdmin && (
+          <div className="fixed top-4 left-4 z-50 flex items-center gap-1.5 bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+            <ShieldCheck className="w-3.5 h-3.5" />管理员模式
+            <button onClick={() => setAdminToken(null)} className="ml-1 opacity-70 hover:opacity-100">
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        )}
+
         <div className="max-w-xl w-full mx-auto space-y-5">
 
           {/* Header */}
@@ -88,7 +157,10 @@ export default function Home() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full glass mb-4">
               <Sparkles className="w-8 h-8 text-primary" />
             </div>
-            <h1 className="text-5xl font-bold tracking-tight text-foreground drop-shadow-sm">毕业留言板</h1>
+            <h1
+              className="text-5xl font-bold tracking-tight text-foreground drop-shadow-sm cursor-default select-none"
+              onClick={handleTitleClick}
+            >毕业留言板</h1>
             <p className="mt-2 text-sm text-foreground/60 font-medium">九（30）班专属纪念册</p>
             <div className="mt-3 inline-flex items-center glass px-4 py-1.5 rounded-full">
               <span className="text-sm font-bold text-foreground/80 tracking-wide">by 闫</span>
@@ -131,15 +203,10 @@ export default function Home() {
           </div>
 
           {/* Create */}
-          <div className="glass-card p-6 space-y-4 transition-all duration-200">
+          <div className="glass-card p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-primary/20 flex items-center justify-center">
-                <PenTool className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <h2 className="font-bold text-lg text-foreground">创建留言板</h2>
-                <p className="text-xs text-foreground/50">生成专属4位留言码，传递给同学</p>
-              </div>
+              <div className="w-10 h-10 rounded-2xl bg-primary/20 flex items-center justify-center"><PenTool className="w-5 h-5 text-primary" /></div>
+              <div><h2 className="font-bold text-lg text-foreground">创建留言板</h2><p className="text-xs text-foreground/50">生成专属4位留言码，传递给同学</p></div>
             </div>
             <Button size="lg" className="w-full h-13 rounded-2xl text-base font-bold shadow-lg transition-all duration-150 active:scale-[0.98]"
               onClick={handleCreate} disabled={createRoom.isPending} data-testid="button-create-room">
@@ -148,19 +215,13 @@ export default function Home() {
           </div>
 
           {/* View */}
-          <div className="glass-card p-6 space-y-4 transition-all duration-200">
+          <div className="glass-card p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-secondary/40 flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-secondary-foreground" />
-              </div>
-              <div>
-                <h2 className="font-bold text-lg text-foreground">查看留言板</h2>
-                <p className="text-xs text-foreground/50">输入留言码，查看所有手写祝福</p>
-              </div>
+              <div className="w-10 h-10 rounded-2xl bg-secondary/40 flex items-center justify-center"><BookOpen className="w-5 h-5 text-secondary-foreground" /></div>
+              <div><h2 className="font-bold text-lg text-foreground">查看留言板</h2><p className="text-xs text-foreground/50">输入留言码，查看所有手写祝福</p></div>
             </div>
             <form onSubmit={handleView} className="flex gap-2">
-              <Input placeholder="输入留言码" value={viewCode}
-                onChange={e => setViewCode(e.target.value.slice(0, 4))}
+              <Input placeholder="输入留言码" value={viewCode} onChange={e => setViewCode(e.target.value.slice(0, 4))}
                 className="h-12 text-center text-2xl tracking-[0.3em] font-mono bg-white/50 rounded-2xl border-white/50"
                 maxLength={4} data-testid="input-view-code" />
               <Button type="submit" size="lg" variant="secondary" className="h-12 px-6 rounded-2xl transition-all duration-150 active:scale-95" data-testid="button-view-room">
@@ -170,17 +231,11 @@ export default function Home() {
           </div>
 
           {/* Gallery */}
-          <button onClick={() => setLocation('/gallery')}
-            className="glass-card p-6 w-full text-left space-y-3 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99]">
+          <button onClick={() => setLocation('/gallery')} className="glass-card p-6 w-full text-left space-y-3 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-accent/60 flex items-center justify-center">
-                  <Images className="w-5 h-5 text-accent-foreground" />
-                </div>
-                <div>
-                  <h2 className="font-bold text-lg text-foreground">班级相册</h2>
-                  <p className="text-xs text-foreground/50">照片与视频永久展示，所有人可见</p>
-                </div>
+                <div className="w-10 h-10 rounded-2xl bg-accent/60 flex items-center justify-center"><Images className="w-5 h-5 text-accent-foreground" /></div>
+                <div><h2 className="font-bold text-lg text-foreground">班级相册</h2><p className="text-xs text-foreground/50">照片与视频永久展示，所有人可见</p></div>
               </div>
               <ArrowRight className="w-5 h-5 text-foreground/30" />
             </div>
@@ -193,9 +248,7 @@ export default function Home() {
                 <Monitor className="w-4 h-4 text-primary" />
                 <h2 className="font-bold text-base text-foreground">实时在线设备</h2>
               </div>
-              <span className="text-xs font-semibold text-green-600 bg-green-100/60 px-2 py-0.5 rounded-full">
-                {devices.length} 台
-              </span>
+              <span className="text-xs font-semibold text-green-600 bg-green-100/60 px-2 py-0.5 rounded-full">{devices.length} 台</span>
             </div>
             {devices.length === 0 ? (
               <p className="text-xs text-foreground/40 text-center py-3">暂无在线设备</p>
