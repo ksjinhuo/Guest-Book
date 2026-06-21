@@ -22,6 +22,7 @@ export const forumMessagesTable = pgTable("forum_messages", {
   nickname: text("nickname").notNull(),
   realName: text("real_name").notNull(),
   content: text("content").notNull(),
+  location: text("location"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

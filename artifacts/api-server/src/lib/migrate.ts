@@ -16,9 +16,7 @@ export async function runMigrations(): Promise<void> {
       );
     `);
 
-    await db.execute(sql`
-      ALTER TABLE forum_users ADD COLUMN IF NOT EXISTS avatar TEXT;
-    `);
+    await db.execute(sql`ALTER TABLE forum_users ADD COLUMN IF NOT EXISTS avatar TEXT;`);
 
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS forum_messages (
@@ -30,6 +28,8 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMP DEFAULT NOW() NOT NULL
       );
     `);
+
+    await db.execute(sql`ALTER TABLE forum_messages ADD COLUMN IF NOT EXISTS location TEXT;`);
 
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS gallery_requests (

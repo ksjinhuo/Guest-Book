@@ -52,6 +52,21 @@ router.post("/forum/login", async (req: Request, res: Response) => {
   }
 });
 
+// PATCH /forum/users/avatar
+router.patch("/forum/users/avatar", async (req: Request, res: Response) => {
+  const payload = verifyUserToken(req);
+  if (!payload) { res.status(401).json({ error: "请先登录" }); return; }
+  const { avatar } = req.body ?? {};
+  if (!avatar || typeof avatar !== "string") { res.status(400).json({ error: "缺少avatar" }); return; }
+  try {
+    await db.update(forumUsersTable).set({ avatar }).where(eq(forumUsersTable.id, payload.userId));
+    res.json({ status: "ok", avatar });
+  } catch (err) {
+    req.log.error({ err }, "updateAvatar error");
+    res.status(500).json({ error: "更新头像失败" });
+  }
+});
+
 // GET /forum/messages
 router.get("/forum/messages", async (req: Request, res: Response) => {
   try {
@@ -61,13 +76,14 @@ router.get("/forum/messages", async (req: Request, res: Response) => {
       nickname: forumMessagesTable.nickname,
       realName: forumMessagesTable.realName,
       content: forumMessagesTable.content,
+      location: forumMessagesTable.location,
       createdAt: forumMessagesTable.createdAt,
       avatar: forumUsersTable.avatar,
     }).from(forumMessagesTable)
       .leftJoin(forumUsersTable, eq(forumUsersTable.id, forumMessagesTable.userId))
       .orderBy(desc(forumMessagesTable.createdAt))
       .limit(100);
-    res.json(rows.reverse().map(m => ({ id: m.id, userId: m.userId, nickname: m.nickname, realName: m.realName, content: m.content, createdAt: m.createdAt.toISOString(), avatar: m.avatar ?? null })));
+    res.json(rows.reverse().map(m => ({ id: m.id, userId: m.userId, nickname: m.nickname, realName: m.realName, content: m.content, location: m.location ?? null, createdAt: m.createdAt.toISOString(), avatar: m.avatar ?? null })));
   } catch (err) {
     req.log.error({ err }, "listMessages error");
     res.status(500).json({ error: "获取消息失败" });
@@ -80,12 +96,12 @@ router.post("/forum/messages", async (req: Request, res: Response) => {
   if (!payload) { res.status(401).json({ error: "请先登录" }); return; }
   const parsed = CreateForumMessageBody.safeParse(req.body);
   if (!parsed.success || !parsed.data.content.trim()) { res.status(400).json({ error: "消息内容不能为空" }); return; }
+  const location = typeof req.body.location === "string" ? req.body.location : null;
   try {
-    const [msg] = await db.insert(forumMessagesTable).values({ userId: payload.userId, nickname: payload.nickname, realName: payload.realName, content: parsed.data.content.trim() }).returning();
+    const [msg] = await db.insert(forumMessagesTable).values({ userId: payload.userId, nickname: payload.nickname, realName: payload.realName, content: parsed.data.content.trim(), location }).returning();
     onlineUsers.set(payload.userId, { nickname: payload.nickname, realName: payload.realName, lastSeen: Date.now() });
-    // Fetch avatar
     const [user] = await db.select({ avatar: forumUsersTable.avatar }).from(forumUsersTable).where(eq(forumUsersTable.id, payload.userId)).limit(1);
-    res.status(201).json({ id: msg.id, userId: msg.userId, nickname: msg.nickname, realName: msg.realName, content: msg.content, createdAt: msg.createdAt.toISOString(), avatar: user?.avatar ?? null });
+    res.status(201).json({ id: msg.id, userId: msg.userId, nickname: msg.nickname, realName: msg.realName, content: msg.content, location: msg.location ?? null, createdAt: msg.createdAt.toISOString(), avatar: user?.avatar ?? null });
   } catch (err) {
     req.log.error({ err }, "createMessage error");
     res.status(500).json({ error: "发送失败" });
