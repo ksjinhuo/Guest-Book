@@ -9,11 +9,23 @@ export interface ThemeConfig {
 }
 
 export const PRESETS: ThemeConfig[] = [
-  { id: 'sunset',  label: '日落橙', emoji: '🌅', cssTheme: 'orange',  blobs: ['#ff6b35', '#f7931e', '#ff4e6a'] },
-  { id: 'ocean',   label: '深海蓝', emoji: '🌊', cssTheme: 'blue',    blobs: ['#667eea', '#764ba2', '#43e97b'] },
-  { id: 'sakura',  label: '樱花粉', emoji: '🌸', cssTheme: 'rose',    blobs: ['#f093fb', '#f5576c', '#fdb99b'] },
-  { id: 'forest',  label: '森林绿', emoji: '🌿', cssTheme: 'emerald', blobs: ['#11998e', '#38ef7d', '#ace0f9'] },
-  { id: 'night',   label: '暗夜紫', emoji: '🌙', cssTheme: 'violet',  blobs: ['#7c3aed', '#4f46e5', '#1e1b4b'] },
+  // ── Default (from screenshot) ─────────────────────────────
+  { id: 'mint',    label: '碧海晴天', emoji: '🩵', cssTheme: 'blue',    blobs: ['#cde8b5', '#01c7fc', '#93e3fd'] },
+  // ── Original ──────────────────────────────────────────────
+  { id: 'sunset',  label: '日落橙',  emoji: '🌅', cssTheme: 'orange',  blobs: ['#ff6b35', '#f7931e', '#ff4e6a'] },
+  { id: 'ocean',   label: '深海蓝',  emoji: '🌊', cssTheme: 'blue',    blobs: ['#667eea', '#764ba2', '#43e97b'] },
+  { id: 'sakura',  label: '樱花粉',  emoji: '🌸', cssTheme: 'rose',    blobs: ['#f093fb', '#f5576c', '#fdb99b'] },
+  { id: 'forest',  label: '森林绿',  emoji: '🌿', cssTheme: 'emerald', blobs: ['#11998e', '#38ef7d', '#ace0f9'] },
+  { id: 'night',   label: '暗夜紫',  emoji: '🌙', cssTheme: 'violet',  blobs: ['#7c3aed', '#4f46e5', '#a855f7'] },
+  // ── New ───────────────────────────────────────────────────
+  { id: 'aurora',  label: '极光绿',  emoji: '🌌', cssTheme: 'emerald', blobs: ['#43e97b', '#38f9d7', '#667eea'] },
+  { id: 'lemon',   label: '柠檬气泡', emoji: '🍋', cssTheme: 'orange',  blobs: ['#f9f047', '#f0c27f', '#ffafbd'] },
+  { id: 'nebula',  label: '星云蔷薇', emoji: '💫', cssTheme: 'rose',    blobs: ['#ee0979', '#ff6a00', '#f093fb'] },
+  { id: 'glacier', label: '冰川粉蓝', emoji: '🧊', cssTheme: 'blue',    blobs: ['#a8edea', '#fed6e3', '#96fbc4'] },
+  { id: 'autumn',  label: '秋日金叶', emoji: '🍂', cssTheme: 'orange',  blobs: ['#f7971e', '#ffd200', '#ff6b6b'] },
+  { id: 'peach',   label: '蜜桃少女', emoji: '🍑', cssTheme: 'rose',    blobs: ['#ffecd2', '#fcb69f', '#ff9a9e'] },
+  { id: 'arctic',  label: '北极晨雾', emoji: '❄️',  cssTheme: 'blue',    blobs: ['#e0f7fa', '#80deea', '#4fc3f7'] },
+  { id: 'matcha',  label: '抹茶拿铁', emoji: '🍵', cssTheme: 'emerald', blobs: ['#d4fc79', '#96e6a1', '#a8edea'] },
 ];
 
 interface ThemeState {
