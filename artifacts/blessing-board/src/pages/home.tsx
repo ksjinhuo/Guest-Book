@@ -43,14 +43,17 @@ const CONTACTS = [
   {
     key: 'wechat',
     label: '微信',
-    hint: '点击跳转微信添加',
+    hint: '点击复制微信号',
     icon: (
       <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
         <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-5.972 2.975-7.98 1.58-1.088 3.485-1.664 5.47-1.664.17 0 .335.013.5.02C17.17 4.31 13.235 2.188 8.69 2.188zm-1.47 4.03a1.03 1.03 0 1 1 0 2.059 1.03 1.03 0 0 1 0-2.06zm4.5 0a1.03 1.03 0 1 1 0 2.059 1.03 1.03 0 0 1 0-2.06zm6.342 1.018c-4.084 0-7.4 2.75-7.4 6.14 0 3.392 3.316 6.14 7.4 6.14.77 0 1.516-.106 2.214-.3a.67.67 0 0 1 .557.076l1.484.87a.253.253 0 0 0 .13.042c.125 0 .226-.1.226-.228 0-.057-.023-.108-.038-.165l-.304-1.154a.457.457 0 0 1 .166-.518C23.062 18.85 24 17.294 24 15.577c0-3.39-3.316-6.14-7.4-6.14h-.037zm-2.47 3.41a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.94 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/>
       </svg>
     ),
     gradient: 'linear-gradient(135deg, #07c160 0%, #1aad19 100%)',
-    action: () => { window.open('https://u.wechat.com/MEmAnk6AaJqlCcz5nGqwgZw?s=2', '_blank'); },
+    action: () => {
+      navigator.clipboard.writeText('kangkangcxy').catch(() => {});
+      setTimeout(() => { window.location.href = 'weixin://'; }, 400);
+    },
   },
   {
     key: 'qq',
@@ -97,6 +100,19 @@ const CONTACTS = [
 ];
 
 function ContactSection() {
+  const [wechatCopied, setWechatCopied] = useState(false);
+
+  const handleClick = (c: typeof CONTACTS[number]) => {
+    if (c.key === 'wechat') {
+      navigator.clipboard.writeText('kangkangcxy').catch(() => {});
+      setWechatCopied(true);
+      setTimeout(() => setWechatCopied(false), 2500);
+      setTimeout(() => { window.location.href = 'weixin://'; }, 400);
+    } else {
+      c.action();
+    }
+  };
+
   return (
     <div className="rounded-3xl overflow-hidden shadow-xl relative"
       style={{ background: 'linear-gradient(160deg, #1a0a2e 0%, #2d1b4e 50%, #1a1230 100%)' }}>
@@ -106,18 +122,14 @@ function ContactSection() {
         style={{ background: 'radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 70%)' }} />
       <div className="absolute -bottom-6 -right-6 w-28 h-28 rounded-full pointer-events-none"
         style={{ background: 'radial-gradient(circle, rgba(236,72,153,0.12) 0%, transparent 70%)' }} />
-      {/* Top shimmer line */}
-      <div className="absolute inset-x-0 top-0 h-px"
+      <div className="absolute inset-x-0 top-0 h-px pointer-events-none"
         style={{ background: 'linear-gradient(90deg, transparent, rgba(167,139,250,0.5), transparent)' }} />
 
       <div className="relative z-10 px-5 pt-5 pb-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-5">
           <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="text-white/40 text-[10px] tracking-[0.2em] font-semibold uppercase">Contact</span>
-              <div className="h-px flex-1 w-8" style={{ background: 'rgba(255,255,255,0.08)' }} />
-            </div>
+            <span className="text-white/40 text-[10px] tracking-[0.2em] font-semibold uppercase">Contact</span>
             <p className="text-white font-black text-lg leading-snug mt-0.5">联系作者</p>
           </div>
           <div className="ml-auto text-2xl select-none opacity-50">👋</div>
@@ -125,25 +137,43 @@ function ContactSection() {
 
         {/* Platform buttons */}
         <div className="grid grid-cols-2 gap-3">
-          {CONTACTS.map(c => (
-            <button
-              key={c.key}
-              onClick={() => c.action()}
-              className="relative flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition-all duration-200 active:scale-[0.96] hover:scale-[1.02] overflow-hidden"
-              style={{ background: c.gradient, color: '#fff' }}
-            >
-              {/* Shine overlay */}
-              <div className="absolute inset-x-0 top-0 h-1/2 rounded-t-2xl pointer-events-none"
-                style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.15), transparent)' }} />
-              <div className="relative z-10 flex items-center gap-2.5 w-full">
-                <div className="flex-shrink-0 opacity-95">{c.icon}</div>
-                <div className="min-w-0">
-                  <p className="font-black text-sm leading-none">{c.label}</p>
-                  <p className="text-[10px] mt-1 opacity-70 truncate">{c.hint}</p>
+          {CONTACTS.map(c => {
+            const isWechat = c.key === 'wechat';
+            const showCopied = isWechat && wechatCopied;
+            return (
+              <button
+                key={c.key}
+                onClick={() => handleClick(c)}
+                className="relative flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition-all duration-200 active:scale-[0.96] hover:scale-[1.02] overflow-hidden"
+                style={{ background: c.gradient, color: '#fff' }}
+              >
+                {/* Shine */}
+                <div className="absolute inset-x-0 top-0 h-1/2 rounded-t-2xl pointer-events-none"
+                  style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.15), transparent)' }} />
+
+                {/* Copied flash overlay for WeChat */}
+                {showCopied && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl z-20 animate-in fade-in duration-150"
+                    style={{ background: 'rgba(7,193,96,0.95)' }}>
+                    <span className="text-white font-black text-sm">✓ 已复制</span>
+                    <span className="text-white/80 text-[11px] mt-0.5 font-medium">kangkangcxy</span>
+                    <span className="text-white/60 text-[10px] mt-0.5">正在打开微信…</span>
+                  </div>
+                )}
+
+                <div className="relative z-10 flex items-center gap-2.5 w-full">
+                  <div className="flex-shrink-0 opacity-95">{c.icon}</div>
+                  <div className="min-w-0">
+                    <p className="font-black text-sm leading-none">{c.label}</p>
+                    {isWechat
+                      ? <p className="text-[10px] mt-1 opacity-80 font-mono tracking-wide">kangkangcxy</p>
+                      : <p className="text-[10px] mt-1 opacity-70 truncate">{c.hint}</p>
+                    }
+                  </div>
                 </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
 
         <p className="text-center text-white/20 text-[10px] mt-4 tracking-wider">
