@@ -13,16 +13,16 @@ import { setAdminToken, useIsAdmin } from '@/lib/adminState';
 function useElapsed(examDate: Date) {
   const [elapsed, setElapsed] = useState(() => Math.max(0, Date.now() - examDate.getTime()));
   useEffect(() => {
-    const t = setInterval(() => setElapsed(Math.max(0, Date.now() - examDate.getTime())), 1000);
+    const t = setInterval(() => setElapsed(Math.max(0, Date.now() - examDate.getTime())), 30000);
     return () => clearInterval(t);
   }, [examDate]);
-  return {
-    days:    Math.floor(elapsed / 86400000),
-    hours:   Math.floor((elapsed % 86400000) / 3600000),
-    minutes: Math.floor((elapsed % 3600000) / 60000),
-    seconds: Math.floor((elapsed % 60000) / 1000),
-    passed:  elapsed > 0,
-  };
+  const totalDays = Math.floor(elapsed / 86400000);
+  const years     = Math.floor(totalDays / 365);
+  const remain    = totalDays - years * 365;
+  const months    = Math.floor(remain / 30);
+  const days      = remain - months * 30;
+  const mins      = Math.floor((elapsed % 3600000) / 60000);
+  return { years, months, days, mins, passed: elapsed > 0 };
 }
 
 interface DeviceInfo { name: string; lastSeen: string; }
@@ -148,34 +148,62 @@ export default function Home() {
           </div>
 
           {/* ── Elapsed since 中考 ── */}
-          <div className="rounded-3xl overflow-hidden shadow-xl">
-            <div className="relative p-5" style={{
-              background: 'linear-gradient(135deg, #059669 0%, #0891b2 45%, #7c3aed 100%)',
-            }}>
-              <div className="absolute inset-0 opacity-20"
-                style={{ backgroundImage: 'radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-              <div className="relative z-10">
-                <div className="flex items-center justify-center gap-2 mb-3">
-                  <span className="text-white/90 text-xs font-bold tracking-[0.18em]">🎉 中考结束啦 · 2026.6.22</span>
+          <div className="rounded-3xl overflow-hidden shadow-2xl relative"
+            style={{ background: 'linear-gradient(160deg, #0c0e1a 0%, #12103a 40%, #0e1f3a 100%)' }}>
+
+            {/* Decorative rings */}
+            <div className="absolute -top-10 -right-10 w-44 h-44 rounded-full border border-white/[0.06] pointer-events-none" />
+            <div className="absolute -top-4 -right-4 w-28 h-28 rounded-full border border-white/[0.04] pointer-events-none" />
+            <div className="absolute -bottom-14 -left-14 w-52 h-52 rounded-full border border-white/[0.05] pointer-events-none" />
+            {/* Ambient glow */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-32 pointer-events-none"
+              style={{ background: 'radial-gradient(ellipse, rgba(251,191,36,0.07) 0%, transparent 70%)' }} />
+            {/* Ink-wash bokeh dots */}
+            <div className="absolute top-6 left-8 w-1.5 h-1.5 rounded-full bg-amber-400/20 pointer-events-none" />
+            <div className="absolute top-12 right-16 w-1 h-1 rounded-full bg-violet-400/25 pointer-events-none" />
+            <div className="absolute bottom-8 left-1/3 w-1 h-1 rounded-full bg-sky-400/20 pointer-events-none" />
+            <div className="absolute bottom-5 right-8 w-2 h-2 rounded-full bg-amber-300/15 pointer-events-none" />
+
+            <div className="relative z-10 px-5 pt-5 pb-6">
+              {/* Top label */}
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <p className="text-white/35 text-[10px] tracking-[0.22em] font-semibold uppercase mb-0.5">Since · 2026.06.22</p>
+                  <p className="text-white/80 text-sm font-bold">中考已落幕，青春继续 ✦</p>
                 </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[
-                    { value: elapsed.days, label: '天', glow: true },
-                    { value: elapsed.hours, label: '时' },
-                    { value: elapsed.minutes, label: '分' },
-                    { value: elapsed.seconds, label: '秒' },
-                  ].map(({ value, label, glow }) => (
-                    <div key={label} className={`flex flex-col items-center bg-white/15 rounded-2xl py-3 border border-white/20 ${glow ? 'elapsed-days' : ''}`}>
-                      <span className="text-3xl font-black tabular-nums text-white leading-none">
-                        {String(value).padStart(2, '0')}
-                      </span>
-                      <span className="text-xs mt-1 text-white/70">{label}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-center text-white/75 text-xs font-semibold mt-3 tracking-wider">
-                  放松心情，青春正好 ✨
+                <div className="text-3xl opacity-60 select-none">🎓</div>
+              </div>
+
+              {/* Counters */}
+              <div className="grid grid-cols-4 gap-2.5">
+                {[
+                  { value: elapsed.years,  label: '年' },
+                  { value: elapsed.months, label: '月' },
+                  { value: elapsed.days,   label: '日' },
+                  { value: elapsed.mins,   label: '分' },
+                ].map(({ value, label }) => (
+                  <div key={label} className="flex flex-col items-center rounded-2xl py-3.5 relative overflow-hidden"
+                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)' }}>
+                    {/* Inner shimmer */}
+                    <div className="absolute inset-x-0 top-0 h-px"
+                      style={{ background: 'linear-gradient(90deg, transparent, rgba(251,191,36,0.35), transparent)' }} />
+                    <span className="text-3xl font-black tabular-nums leading-none"
+                      style={{ color: '#fbbf24', textShadow: '0 0 20px rgba(251,191,36,0.4)' }}>
+                      {String(value).padStart(2, '0')}
+                    </span>
+                    <span className="text-[11px] mt-1.5 font-semibold tracking-widest"
+                      style={{ color: 'rgba(255,255,255,0.35)' }}>{label}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Bottom quote */}
+              <div className="mt-5 flex items-center gap-3">
+                <div className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08))' }} />
+                <p className="text-[11px] font-medium tracking-widest" style={{ color: 'rgba(255,255,255,0.25)' }}>
+                  少年不惧岁月长，彼方尚有荣光在
                 </p>
+                <div className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.08), transparent)' }} />
               </div>
             </div>
           </div>
