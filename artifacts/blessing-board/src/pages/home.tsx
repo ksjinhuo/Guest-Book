@@ -70,32 +70,26 @@ const CONTACTS = [
   {
     key: 'douyin',
     label: '抖音',
-    hint: '点击跳转抖音主页',
+    hint: '78042766270',
     icon: (
       <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
         <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.75a8.2 8.2 0 0 0 4.79 1.53V6.84a4.85 4.85 0 0 1-1.02-.15z"/>
       </svg>
     ),
     gradient: 'linear-gradient(135deg, #161823 0%, #fe2c55 100%)',
-    action: () => {
-      window.location.href = 'snssdk1128://user/profile/78042766270';
-      setTimeout(() => { window.open('https://www.douyin.com/user/78042766270', '_blank'); }, 1200);
-    },
+    action: () => { navigator.clipboard.writeText('78042766270').catch(() => {}); },
   },
   {
     key: 'kuaishou',
     label: '快手',
-    hint: '点击跳转快手主页',
+    hint: 'jinhuoyyds',
     icon: (
       <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
         <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm4.5 16.5h-2.25v-4.875L9 16.5H6.75V7.5H9v4.875l5.25-4.875H16.5v9z"/>
       </svg>
     ),
     gradient: 'linear-gradient(135deg, #ff7903 0%, #f03e00 100%)',
-    action: () => {
-      window.location.href = 'kwai://profile/jinhuoyyds';
-      setTimeout(() => { window.open('https://www.kuaishou.com/profile/jinhuoyyds', '_blank'); }, 1200);
-    },
+    action: () => { navigator.clipboard.writeText('jinhuoyyds').catch(() => {}); },
   },
 ];
 
@@ -167,7 +161,7 @@ function ContactSection() {
                     <p className="font-black text-sm leading-none">{c.label}</p>
                     {isWechat
                       ? <p className="text-[10px] mt-1 opacity-80 font-mono tracking-wide">kangkangcxy</p>
-                      : <p className="text-[10px] mt-1 opacity-70 truncate">{c.hint}</p>
+                      : <p className="text-[10px] mt-1 opacity-80 font-mono tracking-wide truncate">{c.hint}</p>
                     }
                   </div>
                 </div>
