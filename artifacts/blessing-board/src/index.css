@@ -67,7 +67,7 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* ─── Base / Shared ──────────────────────────────────────── */
+/* ─── Base ─────────────────────────────────────────────────── */
 :root {
   --button-outline: rgba(0,0,0,.10);
   --badge-outline: rgba(0,0,0,.05);
@@ -141,125 +141,147 @@
   --primary: 38 92% 50%;
   --primary-foreground: 0 0% 100%;
   --ring: 38 92% 50%;
-  --mesh-bg:
-    radial-gradient(ellipse at 10% 20%, rgba(255,185,50,.75) 0%, transparent 52%),
-    radial-gradient(ellipse at 88% 78%, rgba(255,90,30,.65) 0%, transparent 52%),
-    radial-gradient(ellipse at 65% 8%,  rgba(255,215,70,.55) 0%, transparent 44%),
-    radial-gradient(ellipse at 25% 88%, rgba(255,145,55,.45) 0%, transparent 44%),
-    linear-gradient(155deg, #fff8ee 0%, #fff3e8 100%);
 }
-
 [data-theme="rose"] {
   --primary: 345 82% 55%;
   --primary-foreground: 0 0% 100%;
   --ring: 345 82% 55%;
-  --mesh-bg:
-    radial-gradient(ellipse at 10% 20%, rgba(255,80,120,.72) 0%, transparent 52%),
-    radial-gradient(ellipse at 88% 78%, rgba(220,30,90,.60) 0%, transparent 52%),
-    radial-gradient(ellipse at 65% 8%,  rgba(255,150,180,.55) 0%, transparent 44%),
-    radial-gradient(ellipse at 25% 88%, rgba(255,100,140,.42) 0%, transparent 44%),
-    linear-gradient(155deg, #fff0f3 0%, #ffeef2 100%);
 }
-
 [data-theme="blue"] {
   --primary: 217 91% 55%;
   --primary-foreground: 0 0% 100%;
   --ring: 217 91% 55%;
-  --mesh-bg:
-    radial-gradient(ellipse at 10% 20%, rgba(50,140,240,.70) 0%, transparent 52%),
-    radial-gradient(ellipse at 88% 78%, rgba(20,70,200,.58) 0%, transparent 52%),
-    radial-gradient(ellipse at 65% 8%,  rgba(100,200,255,.50) 0%, transparent 44%),
-    radial-gradient(ellipse at 25% 88%, rgba(60,120,230,.42) 0%, transparent 44%),
-    linear-gradient(155deg, #f0f5ff 0%, #edf2ff 100%);
 }
-
 [data-theme="emerald"] {
   --primary: 158 64% 40%;
   --primary-foreground: 0 0% 100%;
   --ring: 158 64% 40%;
-  --mesh-bg:
-    radial-gradient(ellipse at 10% 20%, rgba(50,200,120,.70) 0%, transparent 52%),
-    radial-gradient(ellipse at 88% 78%, rgba(16,130,70,.58) 0%, transparent 52%),
-    radial-gradient(ellipse at 65% 8%,  rgba(100,240,180,.50) 0%, transparent 44%),
-    radial-gradient(ellipse at 25% 88%, rgba(40,180,100,.42) 0%, transparent 44%),
-    linear-gradient(155deg, #f0fff8 0%, #edfdf5 100%);
 }
-
 [data-theme="violet"] {
   --primary: 270 72% 58%;
   --primary-foreground: 0 0% 100%;
   --ring: 270 72% 58%;
-  --mesh-bg:
-    radial-gradient(ellipse at 10% 20%, rgba(140,80,240,.70) 0%, transparent 52%),
-    radial-gradient(ellipse at 88% 78%, rgba(90,20,200,.58) 0%, transparent 52%),
-    radial-gradient(ellipse at 65% 8%,  rgba(180,140,255,.50) 0%, transparent 44%),
-    radial-gradient(ellipse at 25% 88%, rgba(120,60,220,.42) 0%, transparent 44%),
-    linear-gradient(155deg, #f5f0ff 0%, #f2eeff 100%);
 }
 
-/* ─── Mesh background helper ─────────────────────────────── */
-.mesh-bg-layer {
-  background: var(--mesh-bg);
+/* ─── Liquid Blob Background ─────────────────────────────── */
+.liquid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  background: #fff8f0;
 }
+[data-theme="blue"]    .liquid-bg { background: #f0f5ff; }
+[data-theme="rose"]    .liquid-bg { background: #fff0f5; }
+[data-theme="emerald"] .liquid-bg { background: #f0fdf8; }
+[data-theme="violet"]  .liquid-bg { background: #f5f0ff; }
+
+.lb-base {
+  position: absolute;
+  inset: 0;
+}
+
+.lb-blob {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.45;
+  filter: blur(70px);
+  will-change: transform, border-radius;
+}
+
+.lb-blob-1 {
+  width: 65vw;
+  height: 65vw;
+  max-width: 500px;
+  max-height: 500px;
+  top: -15%;
+  left: -10%;
+  animation: lb1 14s ease-in-out infinite;
+}
+.lb-blob-2 {
+  width: 55vw;
+  height: 55vw;
+  max-width: 420px;
+  max-height: 420px;
+  bottom: -12%;
+  right: -8%;
+  animation: lb2 18s ease-in-out infinite;
+}
+.lb-blob-3 {
+  width: 45vw;
+  height: 45vw;
+  max-width: 360px;
+  max-height: 360px;
+  top: 35%;
+  left: 35%;
+  animation: lb3 11s ease-in-out infinite;
+}
+
+@keyframes lb1 {
+  0%,100% { transform: translate(0,0) scale(1);    border-radius: 50% 50% 50% 50%; }
+  25%      { transform: translate(6vw,5vh) scale(1.1);  border-radius: 60% 40% 55% 45% / 45% 55% 45% 55%; }
+  50%      { transform: translate(3vw,12vh) scale(0.95); border-radius: 40% 60% 45% 55% / 55% 45% 60% 40%; }
+  75%      { transform: translate(-4vw,7vh) scale(1.05); border-radius: 55% 45% 40% 60% / 40% 60% 55% 45%; }
+}
+@keyframes lb2 {
+  0%,100% { transform: translate(0,0) scale(1);    border-radius: 50%; }
+  33%     { transform: translate(-8vw,-6vh) scale(1.08); border-radius: 55% 45% 60% 40% / 40% 60% 40% 60%; }
+  66%     { transform: translate(5vw,-10vh) scale(0.92);  border-radius: 40% 60% 45% 55% / 60% 40% 55% 45%; }
+}
+@keyframes lb3 {
+  0%,100% { transform: translate(0,0) scale(1);    border-radius: 50%; }
+  50%     { transform: translate(-10vw,-8vh) scale(1.18); border-radius: 35% 65% 55% 45% / 55% 35% 65% 45%; }
+}
+
+/* ─── Legacy mesh-bg (kept for fallback) ─────────────────── */
+.mesh-bg-layer { background: transparent; }
 
 /* ─── Liquid Glass utilities ─────────────────────────────── */
 .glass {
-  background: rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.22);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255,255,255,0.45);
-  border-bottom-color: rgba(255,255,255,0.2);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.65);
+  border: 1px solid rgba(255,255,255,0.50);
+  border-bottom-color: rgba(255,255,255,0.25);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.70);
 }
 
 .glass-card {
-  background: rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.28);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid rgba(255,255,255,0.50);
-  border-bottom-color: rgba(255,255,255,0.20);
-  box-shadow: 0 16px 48px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.70);
+  border: 1px solid rgba(255,255,255,0.55);
+  border-bottom-color: rgba(255,255,255,0.22);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.75);
   border-radius: 28px;
 }
 
 .glass-header {
-  background: rgba(255,255,255,0.30);
+  background: rgba(255,255,255,0.35);
   backdrop-filter: blur(32px) saturate(180%);
   -webkit-backdrop-filter: blur(32px) saturate(180%);
   border-bottom: 1px solid rgba(255,255,255,0.45);
 }
 
 .glass-btn {
-  background: rgba(255,255,255,0.30);
+  background: rgba(255,255,255,0.35);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.50);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.60);
+  border: 1px solid rgba(255,255,255,0.55);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.65);
   transition: background 0.2s, box-shadow 0.2s;
 }
 .glass-btn:hover {
-  background: rgba(255,255,255,0.42);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.70);
+  background: rgba(255,255,255,0.50);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.75);
 }
 
-/* ─── Countdown ──────────────────────────────────────────── */
-@keyframes beat {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); }
+/* ─── Elapsed time animation ─────────────────────────────── */
+@keyframes elapsed-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
 }
-
-@keyframes pulse-urgent {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.75; }
-}
-
-.countdown-digit-seconds {
-  animation: beat 1s ease-in-out infinite;
-}
-
-.countdown-urgent {
-  animation: pulse-urgent 2s ease-in-out infinite;
-}
+.elapsed-days { animation: elapsed-pulse 3s ease-in-out infinite; }
 
 /* ─── Canvas container ───────────────────────────────────── */
 .canvas-container {
@@ -272,20 +294,33 @@
 
 @layer base {
   * { @apply border-border; }
-  body { @apply font-sans antialiased bg-background text-foreground; }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-top: env(safe-area-inset-top);
+  }
 }
 
 @layer utilities {
   input[type="search"]::-webkit-search-cancel-button { @apply hidden; }
 }
 
-/* ─── Forum panel inputs ─────────────────────────────────── */
+/* ─── Forum inputs ───────────────────────────────────────── */
 .forum-input {
   @apply w-full rounded-2xl border border-black/10 bg-white/60 px-4 py-2.5 text-sm outline-none;
   @apply focus:ring-2 focus:ring-primary/30 placeholder:text-foreground/30 transition-all duration-150;
 }
 
-/* ─── Glass button ───────────────────────────────────────── */
-.glass-btn {
-  @apply bg-white/40 hover:bg-white/60 backdrop-blur-sm border border-white/50 transition-all duration-150 active:scale-95;
+/* ─── Voice message audio player ─────────────────────────── */
+audio {
+  height: 32px;
+  max-width: 160px;
 }
+audio::-webkit-media-controls-panel { background: transparent; }
+
+/* ─── Recording indicator ────────────────────────────────── */
+@keyframes rec-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+  50%     { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+}
+.recording-btn { animation: rec-pulse 1s ease-in-out infinite; }

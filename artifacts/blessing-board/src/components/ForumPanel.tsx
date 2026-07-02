@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MessageCircle, X, Users, Send, LogOut, Mic, MicOff, Camera, Smile, MapPin } from 'lucide-react';
+import { MessageCircle, X, Users, Send, LogOut, Mic, MicOff, Camera, Smile, MapPin, Volume2 } from 'lucide-react';
 import { getAdminToken, getIsAdmin } from '@/lib/adminState';
 import VoiceCall from './VoiceCall';
 
@@ -7,7 +7,11 @@ const BTN = 64;
 const AVATARS = ['😊','😎','🤓','😄','🥳','😍','🤩','😇','🤗','🦊','🐼','🐨','🦁','🐯','🐸'];
 
 interface UserData { id: number; phone: string; realName: string; nickname: string; avatar?: string | null; }
-interface Msg { id: number; userId: number; nickname: string; realName: string; content: string; createdAt: string; avatar?: string | null; location?: string | null; }
+interface Msg {
+  id: number; userId: number; nickname: string; realName: string;
+  content: string; type?: string; audioPath?: string | null;
+  createdAt: string; avatar?: string | null; location?: string | null;
+}
 interface OnlineInfo { count: number; users: { nickname: string; realName: string }[]; }
 
 function getDeviceId() {
@@ -35,7 +39,6 @@ function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
 }
 
-// Avatar display component — handles emoji, image URL, or null
 function AvatarView({ avatar, cls }: { avatar?: string | null; cls?: string }) {
   const base = cls ?? 'w-8 h-8';
   if (!avatar) return <div className={`${base} rounded-full bg-black/8 flex items-center justify-center text-xl`}>😊</div>;
@@ -46,7 +49,6 @@ function AvatarView({ avatar, cls }: { avatar?: string | null; cls?: string }) {
   return <div className={`${base} rounded-full bg-black/8 flex items-center justify-center text-xl`}>{avatar}</div>;
 }
 
-// Reverse-geocode GPS coordinates → city string
 async function reverseGeocode(lat: number, lon: number): Promise<string | null> {
   try {
     const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=zh`, { headers: { 'User-Agent': 'ClassGuestBook/1.0' } });
@@ -70,7 +72,6 @@ export default function ForumPanel() {
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
 
-  // Auth form fields
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [realName, setRealName] = useState('');
@@ -82,28 +83,36 @@ export default function ForumPanel() {
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [formErr, setFormErr] = useState('');
   const [formLoading, setFormLoading] = useState(false);
-
-  // Logout confirm
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-
-  // Online panel
   const [showOnline, setShowOnline] = useState(false);
-
-  // Geolocation
   const [myLocation, setMyLocation] = useState<string | null>(() => localStorage.getItem('_loc'));
 
-  // Voice input
-  const [isListening, setIsListening] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  // Voice message recording
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const speechRecRef = useRef<any>(null);
+  const transcriptRef = useRef('');
 
   const dragRef = useRef<{ sx: number; sy: number; bx: number; by: number; moved: boolean } | null>(null);
-  const msgsEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const isAtBottomRef = useRef(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const avatarFileRef = useRef<HTMLInputElement>(null);
 
   const isAdmin = getIsAdmin();
 
-  // Request geolocation and store city
+  // Listen for LoginModal auth event
+  useEffect(() => {
+    const handler = () => {
+      const t = localStorage.getItem('_ft');
+      const u: UserData | null = JSON.parse(localStorage.getItem('_fu') ?? 'null');
+      if (t && u) { setToken(t); setUser(u); fetchLocation(); }
+    };
+    window.addEventListener('bb-forum-authed', handler);
+    return () => window.removeEventListener('bb-forum-authed', handler);
+  }, []);
+
   const fetchLocation = useCallback(() => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
@@ -149,8 +158,18 @@ export default function ForumPanel() {
     return () => clearInterval(t);
   }, [token]);
 
-  // Scroll to bottom
-  useEffect(() => { msgsEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
+  // iOS scroll fix: only auto-scroll when already at bottom
+  const onChatScroll = useCallback(() => {
+    const el = chatContainerRef.current;
+    if (!el) return;
+    isAtBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  }, []);
+
+  useEffect(() => {
+    if (isAtBottomRef.current && chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [messages]);
 
   // Global drag handlers
   useEffect(() => {
@@ -198,7 +217,6 @@ export default function ForumPanel() {
     setIsDragging(true);
   }, [btnPos]);
 
-  // Avatar file selection
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -206,7 +224,6 @@ export default function ForumPanel() {
     setAvatarPreview(URL.createObjectURL(f));
   };
 
-  // Upload avatar file and return objectPath
   const uploadAvatarFile = async (file: File): Promise<string | null> => {
     setAvatarUploading(true);
     try {
@@ -239,9 +256,7 @@ export default function ForumPanel() {
       if (avatarTab === 'photo' && avatarFile) {
         avatar = await uploadAvatarFile(avatarFile);
         if (!avatar) { setFormErr('头像上传失败，请重试'); return; }
-      } else {
-        avatar = selectedEmoji;
-      }
+      } else { avatar = selectedEmoji; }
       const r = await fetch('/api/forum/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, password, realName, nickname, avatar }) });
       const data = await r.json();
       if (!r.ok) { setFormErr(data.error ?? '注册失败'); return; }
@@ -258,7 +273,7 @@ export default function ForumPanel() {
       const r = await fetch('/api/forum/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ content: inputText.trim(), location: myLocation }),
+        body: JSON.stringify({ content: inputText.trim(), type: 'text', location: myLocation }),
       });
       if (r.ok) { const msg = await r.json(); setMessages(prev => [...prev, msg]); setInputText(''); inputRef.current?.focus(); }
     } finally { setSending(false); }
@@ -272,38 +287,80 @@ export default function ForumPanel() {
   };
 
   const handleLogout = () => {
+    if (isRecording) stopVoiceRecording();
     localStorage.removeItem('_ft'); localStorage.removeItem('_fu');
     setToken(null); setUser(null); setMessages([]); setShowLogoutConfirm(false);
   };
 
-  // Voice input via Web Speech API
-  const toggleVoiceInput = () => {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { alert('语音输入需要Chrome浏览器支持'); return; }
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-    const rec = new SR();
-    recognitionRef.current = rec;
-    rec.lang = 'zh-CN';
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    rec.onresult = (ev: any) => {
-      const text = ev.results[0][0].transcript;
-      setInputText(prev => prev ? prev + text : text);
-      setIsListening(false);
-    };
-    rec.onerror = () => setIsListening(false);
-    rec.onend = () => setIsListening(false);
-    rec.start();
-    setIsListening(true);
-  };
+  // ── Voice message (record + auto-transcribe) ────────────────
+  const stopVoiceRecording = useCallback(() => {
+    mediaRecorderRef.current?.stop();
+    speechRecRef.current?.stop();
+    setIsRecording(false);
+  }, []);
+
+  const toggleVoiceRecording = useCallback(async () => {
+    if (isRecording) { stopVoiceRecording(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunksRef.current = [];
+      transcriptRef.current = '';
+
+      // Start speech recognition for transcript
+      const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (SR) {
+        const rec = new SR();
+        rec.lang = 'zh-CN';
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onresult = (ev: any) => {
+          let t = '';
+          for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+          transcriptRef.current = t;
+        };
+        rec.onerror = () => {};
+        rec.start();
+        speechRecRef.current = rec;
+      }
+
+      // Start MediaRecorder
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+      const mr = new MediaRecorder(stream, { mimeType });
+      mediaRecorderRef.current = mr;
+      mr.ondataavailable = e => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
+
+      mr.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: mimeType });
+        if (blob.size < 500 || !token) return;
+
+        // Upload audio
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const fd = new FormData();
+        fd.append('file', blob, `voice-${Date.now()}.${ext}`);
+        const upRes = await fetch('/api/storage/uploads/file', { method: 'POST', body: fd });
+        if (!upRes.ok) return;
+        const { objectPath } = await upRes.json();
+
+        // Send voice message
+        const transcript = transcriptRef.current.trim();
+        const msgRes = await fetch('/api/forum/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ content: transcript || '[语音消息]', type: 'voice', audioPath: objectPath, location: myLocation }),
+        });
+        if (msgRes.ok) { const msg = await msgRes.json(); setMessages(prev => [...prev, msg]); }
+      };
+
+      mr.start(500);
+      setIsRecording(true);
+    } catch { alert('无法访问麦克风，请检查权限设置'); }
+  }, [isRecording, token, myLocation, stopVoiceRecording]);
 
   return (
     <>
-      {/* Floating button — hidden when panel is open */}
+      {/* Floating button */}
       {!isOpen && (
         <div
           className={`fixed z-[200] select-none touch-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
@@ -314,7 +371,7 @@ export default function ForumPanel() {
           onMouseDown={startDrag}
           onTouchStart={startDrag}
         >
-          <div className="relative w-full h-full rounded-2xl flex flex-col items-center justify-center gap-0.5 shadow-2xl border border-white/60 bg-white/70 backdrop-blur-2xl text-foreground">
+          <div className="relative w-full h-full rounded-2xl flex flex-col items-center justify-center gap-0.5 shadow-2xl border border-white/60 bg-white/75 backdrop-blur-2xl text-foreground">
             <MessageCircle className="w-7 h-7" />
             <span className="text-[10px] font-bold leading-none">论坛</span>
             {onlineInfo.count > 0 && (
@@ -326,17 +383,15 @@ export default function ForumPanel() {
         </div>
       )}
 
-      {/* Backdrop */}
       {isOpen && <div className="fixed inset-0 z-[190] bg-black/20 backdrop-blur-[2px] animate-in fade-in duration-200" onClick={() => setIsOpen(false)} />}
 
-      {/* Panel */}
-      <div className={`fixed top-0 bottom-0 z-[195] w-[min(360px,100vw)] flex flex-col shadow-2xl border-l border-white/30 bg-white/88 backdrop-blur-3xl transition-transform duration-300 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`} style={{ right: 0 }}>
+      <div className={`fixed top-0 bottom-0 z-[195] w-[min(360px,100vw)] flex flex-col shadow-2xl border-l border-white/30 bg-white/90 backdrop-blur-3xl transition-transform duration-300 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`} style={{ right: 0 }}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3.5 border-b border-black/10 flex-shrink-0" style={{ background: 'linear-gradient(135deg,rgba(249,115,22,0.12) 0%,rgba(255,255,255,0.3) 100%)' }}>
+        <div className="flex items-center justify-between px-4 py-3.5 border-b border-black/10 flex-shrink-0" style={{ background: 'linear-gradient(135deg,rgba(249,115,22,0.10) 0%,rgba(255,255,255,0.25) 100%)' }}>
           <div className="flex items-center gap-2">
             <MessageCircle className="w-5 h-5 text-primary" />
-            <span className="font-bold text-base">班级论坛</span>
+            <span className="font-black text-base">班级论坛</span>
             {isAdmin && <span className="text-[9px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold">管理员</span>}
           </div>
           <div className="flex items-center gap-2">
@@ -355,7 +410,7 @@ export default function ForumPanel() {
           </div>
         </div>
 
-        {/* Logout confirmation */}
+        {/* Logout confirm */}
         {showLogoutConfirm && (
           <div className="mx-3 mt-2 p-3 rounded-2xl bg-orange-50/90 border border-orange-200/60 flex items-center justify-between gap-3 flex-shrink-0 animate-in fade-in duration-150">
             <p className="text-sm font-medium text-orange-800">确定退出账号？</p>
@@ -377,16 +432,16 @@ export default function ForumPanel() {
         )}
 
         {!token ? (
-          /* ── Auth form ────────────────────────────────────── */
+          /* ── Auth form ── */
           <div className="flex-1 overflow-y-auto p-5">
             <div className="mb-5 text-center">
-              <p className="text-lg font-bold">加入班级论坛</p>
+              <p className="text-lg font-black">加入班级论坛</p>
               <p className="text-xs text-foreground/50 mt-1">用真实姓名和手机号注册</p>
             </div>
             <div className="flex rounded-2xl bg-black/5 p-1 mb-5">
               {(['login', 'register'] as const).map(tab => (
                 <button key={tab} onClick={() => { setAuthTab(tab); setFormErr(''); }}
-                  className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${authTab === tab ? 'bg-white shadow text-foreground' : 'text-foreground/50'}`}>
+                  className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all duration-200 ${authTab === tab ? 'bg-white shadow text-foreground' : 'text-foreground/50'}`}>
                   {tab === 'login' ? '登录' : '注册'}
                 </button>
               ))}
@@ -396,7 +451,7 @@ export default function ForumPanel() {
             {authTab === 'login' ? (
               <form onSubmit={handleLogin} className="space-y-3">
                 <input className="forum-input" placeholder="手机号" type="tel" value={phone} onChange={e => setPhone(e.target.value)} required />
-                <input className="forum-input" placeholder="密码" type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
+                <input className="forum-input" placeholder="密码" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
                 <button type="submit" disabled={formLoading} className="w-full py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg active:scale-95 transition-all disabled:opacity-60">
                   {formLoading ? '登录中...' : '登录'}
                 </button>
@@ -406,9 +461,7 @@ export default function ForumPanel() {
                 <input className="forum-input" placeholder="手机号" type="tel" value={phone} onChange={e => setPhone(e.target.value)} required />
                 <input className="forum-input" placeholder="真实姓名" value={realName} onChange={e => setRealName(e.target.value)} required />
                 <input className="forum-input" placeholder="网名（聊天显示）" value={nickname} onChange={e => setNickname(e.target.value)} required />
-                <input className="forum-input" placeholder="设置密码" type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
-
-                {/* Avatar selector */}
+                <input className="forum-input" placeholder="设置密码" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
                 <div>
                   <p className="text-xs text-foreground/50 mb-2 font-medium">选择头像</p>
                   <div className="flex rounded-xl bg-black/5 p-0.5 mb-3">
@@ -421,12 +474,11 @@ export default function ForumPanel() {
                       <Camera className="w-3.5 h-3.5" />上传照片
                     </button>
                   </div>
-
                   {avatarTab === 'emoji' ? (
                     <div className="grid grid-cols-5 gap-2">
                       {AVATARS.map(a => (
                         <button key={a} type="button" onClick={() => setSelectedEmoji(a)}
-                          className={`text-2xl w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-150 ${selectedEmoji === a ? 'bg-primary/20 ring-2 ring-primary scale-110' : 'bg-black/5 hover:bg-black/10'}`}>
+                          className={`text-2xl w-11 h-11 rounded-2xl flex items-center justify-center transition-all ${selectedEmoji === a ? 'bg-primary/20 ring-2 ring-primary scale-110' : 'bg-black/5 hover:bg-black/10'}`}>
                           {a}
                         </button>
                       ))}
@@ -436,8 +488,7 @@ export default function ForumPanel() {
                       {avatarPreview ? (
                         <div className="flex items-center gap-3">
                           <img src={avatarPreview} className="w-14 h-14 rounded-2xl object-cover border-2 border-primary/30" alt="预览" />
-                          <button type="button" onClick={() => { setAvatarFile(null); setAvatarPreview(null); avatarFileRef.current && (avatarFileRef.current.value = ''); }}
-                            className="text-xs text-foreground/50 underline">重新选择</button>
+                          <button type="button" onClick={() => { setAvatarFile(null); setAvatarPreview(null); }} className="text-xs text-foreground/50 underline">重新选择</button>
                         </div>
                       ) : (
                         <button type="button" onClick={() => avatarFileRef.current?.click()}
@@ -449,7 +500,6 @@ export default function ForumPanel() {
                     </div>
                   )}
                 </div>
-
                 <button type="submit" disabled={formLoading || avatarUploading} className="w-full py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg active:scale-95 transition-all disabled:opacity-60">
                   {avatarUploading ? '上传头像中...' : formLoading ? '注册中...' : '注册账号'}
                 </button>
@@ -457,10 +507,15 @@ export default function ForumPanel() {
             )}
           </div>
         ) : (
-          /* ── Chat view ────────────────────────────────────── */
+          /* ── Chat ── */
           <>
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
+            <div
+              ref={chatContainerRef}
+              onScroll={onChatScroll}
+              className="flex-1 overflow-y-auto px-3 py-3 space-y-3"
+              style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}
+            >
               {messages.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-40 text-foreground/30 text-sm gap-2">
                   <MessageCircle className="w-8 h-8 opacity-30" />
@@ -469,28 +524,46 @@ export default function ForumPanel() {
               )}
               {messages.map(msg => {
                 const isMine = msg.userId === user?.id;
+                const isVoice = msg.type === 'voice';
                 return (
                   <div key={msg.id} className={`flex gap-2 ${isMine ? 'flex-row-reverse' : ''}`}>
                     <AvatarView avatar={msg.avatar} cls="w-8 h-8 flex-shrink-0 mt-1" />
-                    <div className={`flex flex-col max-w-[75%] gap-0.5 ${isMine ? 'items-end' : 'items-start'}`}>
+                    <div className={`flex flex-col max-w-[78%] gap-0.5 ${isMine ? 'items-end' : 'items-start'}`}>
                       <div className="flex items-center gap-1.5 px-1">
                         <span className="text-[10px] text-foreground/40">
                           {isMine ? '我' : `${msg.nickname}（${msg.realName}）`} · {formatTime(msg.createdAt)}
                         </span>
                         {msg.location && (
-                          <span className="flex items-center gap-0.5 text-[9px] text-foreground/35">
+                          <span className="flex items-center gap-0.5 text-[9px] text-foreground/30">
                             <MapPin className="w-2.5 h-2.5" />{msg.location}
                           </span>
                         )}
                       </div>
                       <div className="flex items-start gap-1.5">
-                        <div className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed break-words ${isMine ? 'bg-primary text-primary-foreground rounded-tr-sm' : 'bg-black/8 text-foreground rounded-tl-sm'}`}>
-                          {msg.content}
-                        </div>
+                        {isVoice ? (
+                          <div className={`px-3 py-2 rounded-2xl space-y-1.5 ${isMine ? 'bg-primary/90 text-primary-foreground rounded-tr-sm' : 'bg-black/8 text-foreground rounded-tl-sm'}`}>
+                            <div className="flex items-center gap-2">
+                              <Volume2 className="w-4 h-4 flex-shrink-0 opacity-70" />
+                              <audio
+                                src={`/api/storage${msg.audioPath}`}
+                                controls
+                                className="max-w-[140px]"
+                                onError={e => (e.currentTarget.style.display = 'none')}
+                              />
+                            </div>
+                            {msg.content && msg.content !== '[语音消息]' && (
+                              <p className="text-xs opacity-80 break-words leading-snug border-t border-current/10 pt-1.5">{msg.content}</p>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed break-words ${isMine ? 'bg-primary text-primary-foreground rounded-tr-sm' : 'bg-black/8 text-foreground rounded-tl-sm'}`}>
+                            {msg.content}
+                          </div>
+                        )}
                         {isAdmin && (
                           <button onClick={() => handleDeleteMsg(msg.id)}
                             className="flex-shrink-0 mt-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md active:scale-90 transition-all"
-                            title="撤回消息">
+                            title="撤回">
                             <X className="w-3 h-3" />
                           </button>
                         )}
@@ -499,32 +572,46 @@ export default function ForumPanel() {
                   </div>
                 );
               })}
-              <div ref={msgsEndRef} />
             </div>
 
-            {/* My identity bar */}
+            {/* Identity bar */}
             <div className="px-3 pt-1 pb-0.5 flex-shrink-0 flex items-center gap-1.5">
               <AvatarView avatar={user?.avatar} cls="w-5 h-5" />
               <span className="text-[10px] text-foreground/40">
                 <span className="font-semibold text-foreground/60">{user?.nickname}（{user?.realName}）</span>
-                {myLocation && <span className="ml-1 text-foreground/30">· <MapPin className="inline w-2.5 h-2.5" />{myLocation}</span>}
+                {myLocation && <span className="ml-1 text-foreground/30"><MapPin className="inline w-2.5 h-2.5" />{myLocation}</span>}
               </span>
             </div>
 
             {/* Input row */}
-            <form onSubmit={handleSend} className="flex gap-2 px-3 pb-2 pt-1 flex-shrink-0">
-              {/* Mic / voice input */}
-              <button type="button" onClick={toggleVoiceInput}
-                className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all flex-shrink-0 ${isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-black/8 text-foreground/60 hover:bg-black/12'}`}>
-                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            <form onSubmit={handleSend} className="flex gap-2 px-3 pb-3 pt-1 flex-shrink-0">
+              {/* Voice message button */}
+              <button
+                type="button"
+                onClick={toggleVoiceRecording}
+                className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all flex-shrink-0 ${isRecording ? 'bg-red-500 text-white recording-btn' : 'bg-black/8 text-foreground/60 hover:bg-black/12'}`}
+                title={isRecording ? '点击停止录音' : '点击发送语音消息'}
+              >
+                {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </button>
-              <input ref={inputRef} className="flex-1 rounded-2xl border border-black/10 bg-white/60 px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-foreground/30 min-w-0" placeholder={isListening ? '正在聆听...' : '说点什么...'} value={inputText} onChange={e => setInputText(e.target.value)} maxLength={500} />
-              <button type="submit" disabled={!inputText.trim() || sending} className="w-10 h-10 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-md active:scale-90 transition-all disabled:opacity-40 flex-shrink-0">
+              <input
+                ref={inputRef}
+                className="flex-1 rounded-2xl border border-black/10 bg-white/60 px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-foreground/30 min-w-0"
+                placeholder={isRecording ? '🔴 录音中，再按停止...' : '说点什么...'}
+                value={inputText}
+                onChange={e => setInputText(e.target.value)}
+                maxLength={500}
+                disabled={isRecording}
+              />
+              <button
+                type="submit"
+                disabled={!inputText.trim() || sending || isRecording}
+                className="w-10 h-10 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-md active:scale-90 transition-all disabled:opacity-40 flex-shrink-0"
+              >
                 <Send className="w-4 h-4" />
               </button>
             </form>
 
-            {/* Voice call */}
             {token && user && <VoiceCall token={token} user={user} />}
           </>
         )}

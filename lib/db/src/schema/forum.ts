@@ -22,7 +22,16 @@ export const forumMessagesTable = pgTable("forum_messages", {
   nickname: text("nickname").notNull(),
   realName: text("real_name").notNull(),
   content: text("content").notNull(),
+  type: text("type").default("text").notNull(),
+  audioPath: text("audio_path"),
   location: text("location"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const forumFeedbackTable = pgTable("forum_feedback", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

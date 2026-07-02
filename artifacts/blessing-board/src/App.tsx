@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import LiquidBackground from "@/components/LiquidBackground";
+import LoginModal from "@/components/LoginModal";
 import NotFound from "@/pages/not-found";
 
 import Home from "@/pages/home";
@@ -27,16 +29,39 @@ function Router() {
   );
 }
 
+function AppInner() {
+  const [showLoginModal, setShowLoginModal] = useState(false);
+
+  useEffect(() => {
+    if (!localStorage.getItem('_ft')) {
+      const t = setTimeout(() => setShowLoginModal(true), 700);
+      return () => clearTimeout(t);
+    }
+  }, []);
+
+  return (
+    <>
+      <LiquidBackground />
+      <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+        <Router />
+      </WouterRouter>
+      <Toaster />
+      {showLoginModal && (
+        <LoginModal
+          onClose={() => setShowLoginModal(false)}
+          onLogin={() => setShowLoginModal(false)}
+        />
+      )}
+    </>
+  );
+}
+
 function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <div className="fixed inset-0 -z-10 mesh-bg-layer" />
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
+          <AppInner />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

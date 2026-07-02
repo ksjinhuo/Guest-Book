@@ -8,6 +8,7 @@ import forumRouter from "./forum";
 import devicesRouter from "./devices";
 import adminRouter from "./admin";
 import voiceCallRouter from "./voiceCall";
+import feedbackRouter from "./feedback";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(forumRouter);
 router.use(devicesRouter);
 router.use(adminRouter);
 router.use(voiceCallRouter);
+router.use(feedbackRouter);
 
 export default router;
