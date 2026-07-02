@@ -11,18 +11,23 @@ import FeedbackModal from '@/components/FeedbackModal';
 import { setAdminToken, useIsAdmin } from '@/lib/adminState';
 
 function useElapsed(examDate: Date) {
-  const [elapsed, setElapsed] = useState(() => Math.max(0, Date.now() - examDate.getTime()));
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const t = setInterval(() => setElapsed(Math.max(0, Date.now() - examDate.getTime())), 30000);
+    const t = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(t);
-  }, [examDate]);
-  const totalDays = Math.floor(elapsed / 86400000);
-  const years     = Math.floor(totalDays / 365);
-  const remain    = totalDays - years * 365;
-  const months    = Math.floor(remain / 30);
-  const days      = remain - months * 30;
-  const mins      = Math.floor((elapsed % 3600000) / 60000);
-  return { years, months, days, mins, passed: elapsed > 0 };
+  }, []);
+  // Calculate full calendar years / months / days
+  let years  = now.getFullYear() - examDate.getFullYear();
+  let months = now.getMonth()    - examDate.getMonth();
+  let days   = now.getDate()     - examDate.getDate();
+  if (days < 0) {
+    months -= 1;
+    const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) { years -= 1; months += 12; }
+  const passed = now > examDate;
+  return { years: Math.max(0, years), months: Math.max(0, months), days: Math.max(0, days), passed };
 }
 
 interface DeviceInfo { name: string; lastSeen: string; }
@@ -31,6 +36,138 @@ function DeviceIcon({ name }: { name: string }) {
   if (/iPad/.test(name)) return <Monitor className="w-3.5 h-3.5 text-primary/60" />;
   if (/Mac|Windows|Linux/.test(name)) return <Monitor className="w-3.5 h-3.5 text-primary/60" />;
   return <Globe className="w-3.5 h-3.5 text-primary/60" />;
+}
+
+// ── Social accounts (replace placeholders with real IDs) ────────────
+const CONTACTS = [
+  {
+    key: 'wechat',
+    label: '微信',
+    handle: 'YOUR_WECHAT_ID',   // ← 替换为真实微信号
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
+        <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-5.972 2.975-7.98 1.58-1.088 3.485-1.664 5.47-1.664.17 0 .335.013.5.02C17.17 4.31 13.235 2.188 8.69 2.188zm-1.47 4.03a1.03 1.03 0 1 1 0 2.059 1.03 1.03 0 0 1 0-2.06zm4.5 0a1.03 1.03 0 1 1 0 2.059 1.03 1.03 0 0 1 0-2.06zm6.342 1.018c-4.084 0-7.4 2.75-7.4 6.14 0 3.392 3.316 6.14 7.4 6.14.77 0 1.516-.106 2.214-.3a.67.67 0 0 1 .557.076l1.484.87a.253.253 0 0 0 .13.042c.125 0 .226-.1.226-.228 0-.057-.023-.108-.038-.165l-.304-1.154a.457.457 0 0 1 .166-.518C23.062 18.85 24 17.294 24 15.577c0-3.39-3.316-6.14-7.4-6.14h-.037zm-2.47 3.41a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.94 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/>
+      </svg>
+    ),
+    gradient: 'linear-gradient(135deg, #07c160 0%, #1aad19 100%)',
+    textColor: '#fff',
+    action: (handle: string) => {
+      // Copy WeChat ID then open WeChat
+      navigator.clipboard.writeText(handle).catch(() => {});
+      alert(`微信号已复制：${handle}\n请打开微信 → 搜索该微信号添加好友`);
+    },
+    hint: '点击复制微信号',
+  },
+  {
+    key: 'qq',
+    label: 'QQ',
+    handle: 'YOUR_QQ_NUMBER',   // ← 替换为真实QQ号
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
+        <path d="M21.395 15.035a39.548 39.548 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.69C19.527 4.307 16.26 0 11.999 0 7.74 0 4.472 4.307 4.472 9.386c0 .124.012.642.013.676L3.406 12.77a39.52 39.52 0 0 0-.804 2.264C1.198 19.01 1.643 21 2.717 21c.814 0 1.876-1.023 2.642-2.98.268.898.668 1.72 1.182 2.408C5.673 20.796 5 21.57 5 22.5 5 23.328 5.672 24 6.5 24h11c.828 0 1.5-.672 1.5-1.5 0-.93-.673-1.704-1.541-2.072.514-.688.914-1.51 1.182-2.408.766 1.957 1.828 2.98 2.642 2.98 1.074 0 1.519-1.99.112-5.965z"/>
+      </svg>
+    ),
+    gradient: 'linear-gradient(135deg, #12B7F5 0%, #1296db 100%)',
+    textColor: '#fff',
+    action: (handle: string) => {
+      const url = `mqqapi://card/show_pofle?uin=${handle}`;
+      window.location.href = url;
+      setTimeout(() => { window.open(`https://wpa.qq.com/msgrd?v=3&uin=${handle}&site=qq`, '_blank'); }, 1500);
+    },
+    hint: '点击跳转QQ主页',
+  },
+  {
+    key: 'douyin',
+    label: '抖音',
+    handle: 'YOUR_DOUYIN_ID',   // ← 替换为真实抖音号/UID
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.75a8.2 8.2 0 0 0 4.79 1.53V6.84a4.85 4.85 0 0 1-1.02-.15z"/>
+      </svg>
+    ),
+    gradient: 'linear-gradient(135deg, #161823 0%, #fe2c55 100%)',
+    textColor: '#fff',
+    action: (handle: string) => {
+      window.open(`https://www.douyin.com/user/${handle}`, '_blank');
+    },
+    hint: '点击打开抖音主页',
+  },
+  {
+    key: 'kuaishou',
+    label: '快手',
+    handle: 'YOUR_KUAISHOU_ID', // ← 替换为真实快手号
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
+        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm4.5 16.5h-2.25v-4.875L9 16.5H6.75V7.5H9v4.875l5.25-4.875H16.5v9z"/>
+      </svg>
+    ),
+    gradient: 'linear-gradient(135deg, #ff7903 0%, #f03e00 100%)',
+    textColor: '#fff',
+    action: (handle: string) => {
+      const app = `kwai://profile/${handle}`;
+      window.location.href = app;
+      setTimeout(() => { window.open(`https://www.kuaishou.com/profile/${handle}`, '_blank'); }, 1500);
+    },
+    hint: '点击打开快手主页',
+  },
+];
+
+function ContactSection() {
+  return (
+    <div className="rounded-3xl overflow-hidden shadow-xl relative"
+      style={{ background: 'linear-gradient(160deg, #1a0a2e 0%, #2d1b4e 50%, #1a1230 100%)' }}>
+
+      {/* Decorative glow orbs */}
+      <div className="absolute -top-8 -left-8 w-36 h-36 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 70%)' }} />
+      <div className="absolute -bottom-6 -right-6 w-28 h-28 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(236,72,153,0.12) 0%, transparent 70%)' }} />
+      {/* Top shimmer line */}
+      <div className="absolute inset-x-0 top-0 h-px"
+        style={{ background: 'linear-gradient(90deg, transparent, rgba(167,139,250,0.5), transparent)' }} />
+
+      <div className="relative z-10 px-5 pt-5 pb-6">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-5">
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2">
+              <span className="text-white/40 text-[10px] tracking-[0.2em] font-semibold uppercase">Contact</span>
+              <div className="h-px flex-1 w-8" style={{ background: 'rgba(255,255,255,0.08)' }} />
+            </div>
+            <p className="text-white font-black text-lg leading-snug mt-0.5">联系作者</p>
+          </div>
+          <div className="ml-auto text-2xl select-none opacity-50">👋</div>
+        </div>
+
+        {/* Platform buttons */}
+        <div className="grid grid-cols-2 gap-3">
+          {CONTACTS.map(c => (
+            <button
+              key={c.key}
+              onClick={() => c.action(c.handle)}
+              className="relative flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition-all duration-200 active:scale-[0.96] hover:scale-[1.02] overflow-hidden"
+              style={{ background: c.gradient, color: c.textColor }}
+            >
+              {/* Shine overlay */}
+              <div className="absolute inset-x-0 top-0 h-1/2 rounded-t-2xl pointer-events-none"
+                style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.15), transparent)' }} />
+              <div className="relative z-10 flex items-center gap-2.5 w-full">
+                <div className="flex-shrink-0 opacity-95">{c.icon}</div>
+                <div className="min-w-0">
+                  <p className="font-black text-sm leading-none">{c.label}</p>
+                  <p className="text-[10px] mt-1 opacity-70 truncate">{c.hint}</p>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <p className="text-center text-white/20 text-[10px] mt-4 tracking-wider">
+          有 bug 或建议也欢迎来找我
+        </p>
+      </div>
+    </div>
+  );
 }
 
 function AdminModal({ onClose }: { onClose: () => void }) {
@@ -89,7 +226,7 @@ export default function Home() {
     else { clickTimerRef.current = setTimeout(() => { clickCountRef.current = 0; }, 3000); }
   };
 
-  const examDate = new Date('2026-06-22T09:00:00');
+  const examDate = new Date('2026-06-24T09:00:00');
   const elapsed = useElapsed(examDate);
 
   useEffect(() => {
@@ -168,19 +305,18 @@ export default function Home() {
               {/* Top label */}
               <div className="flex items-center justify-between mb-5">
                 <div>
-                  <p className="text-white/35 text-[10px] tracking-[0.22em] font-semibold uppercase mb-0.5">Since · 2026.06.22</p>
+                  <p className="text-white/35 text-[10px] tracking-[0.22em] font-semibold uppercase mb-0.5">Since · 2026.06.24</p>
                   <p className="text-white/80 text-sm font-bold">中考已落幕，青春继续 ✦</p>
                 </div>
                 <div className="text-3xl opacity-60 select-none">🎓</div>
               </div>
 
               {/* Counters */}
-              <div className="grid grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-3 gap-3">
                 {[
                   { value: elapsed.years,  label: '年' },
                   { value: elapsed.months, label: '月' },
                   { value: elapsed.days,   label: '日' },
-                  { value: elapsed.mins,   label: '分' },
                 ].map(({ value, label }) => (
                   <div key={label} className="flex flex-col items-center rounded-2xl py-3.5 relative overflow-hidden"
                     style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)' }}>
@@ -282,6 +418,9 @@ export default function Home() {
               </div>
             </div>
           )}
+
+          {/* ── Contact author ── */}
+          <ContactSection />
 
           {/* ── Bottom actions ── */}
           <div className="grid grid-cols-2 gap-3 pt-1 pb-2">
