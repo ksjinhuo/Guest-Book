@@ -86,6 +86,8 @@ export default function ForumPanel() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showOnline, setShowOnline] = useState(false);
   const [myLocation, setMyLocation] = useState<string | null>(() => localStorage.getItem('_loc'));
+  const [cleanupStatus, setCleanupStatus] = useState<{ willCleanTomorrow: boolean; nextCleanupAt: string; daysUntilCleanup: number } | null>(null);
+  const [cleanupBannerDismissed, setCleanupBannerDismissed] = useState(false);
 
   // Voice message recording
   const [isRecording, setIsRecording] = useState(false);
@@ -136,7 +138,7 @@ export default function ForumPanel() {
     return () => clearInterval(t);
   }, []);
 
-  // Poll messages + online when open
+  // Poll messages + online when open (5s interval for better performance)
   useEffect(() => {
     if (!isOpen || !token) return;
     const fetchAll = async () => {
@@ -145,9 +147,18 @@ export default function ForumPanel() {
       if (or.ok) setOnlineInfo(await or.json());
     };
     fetchAll();
-    const t = setInterval(fetchAll, 3_000);
+    const t = setInterval(fetchAll, 5_000);
     return () => clearInterval(t);
   }, [isOpen, token]);
+
+  // Cleanup status — check when panel opens
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch('/api/forum/cleanup-status')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d) setCleanupStatus(d); })
+      .catch(() => {});
+  }, [isOpen]);
 
   // Forum heartbeat
   useEffect(() => {
@@ -292,6 +303,19 @@ export default function ForumPanel() {
     setToken(null); setUser(null); setMessages([]); setShowLogoutConfirm(false);
   };
 
+  const exportMessages = () => {
+    const lines = messages.map(m => {
+      const t = new Date(m.createdAt).toLocaleString('zh-CN');
+      const loc = m.location ? `[${m.location}]` : '';
+      return `[${t}] ${m.nickname}（${m.realName}）${loc}: ${m.content}`;
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `班级论坛_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.txt`;
+    a.click(); URL.revokeObjectURL(url);
+  };
+
   // ── Voice message (record + auto-transcribe) ────────────────
   const stopVoiceRecording = useCallback(() => {
     mediaRecorderRef.current?.stop();
@@ -427,6 +451,35 @@ export default function ForumPanel() {
             <p className="font-semibold text-green-700 mb-1.5">当前在线 {onlineInfo.count} 人</p>
             <div className="flex flex-wrap gap-1.5">
               {onlineInfo.users.map((u, i) => <span key={i} className="px-2 py-0.5 bg-white/70 rounded-full text-green-800 border border-green-200">{u.nickname}（{u.realName}）</span>)}
+            </div>
+          </div>
+        )}
+
+        {/* Cleanup warning banner */}
+        {cleanupStatus?.willCleanTomorrow && !cleanupBannerDismissed && (
+          <div className="mx-3 mt-2 rounded-2xl bg-amber-50 border border-amber-300 flex-shrink-0 animate-in fade-in duration-200 overflow-hidden">
+            <div className="flex items-start gap-2 px-3.5 pt-3 pb-2">
+              <span className="text-lg mt-0.5 flex-shrink-0">🗑️</span>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-black text-amber-800">论坛将于明天清理</p>
+                <p className="text-[11px] text-amber-700 mt-0.5 leading-relaxed">
+                  论坛内容每5天自动清理一次，如需保留请及时导出
+                </p>
+              </div>
+              <button onClick={() => setCleanupBannerDismissed(true)} className="text-amber-400 hover:text-amber-600 flex-shrink-0 mt-0.5">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="flex gap-2 px-3.5 pb-3">
+              <button onClick={exportMessages}
+                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold active:scale-95 transition-all">
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                导出论坛内容
+              </button>
+              <button onClick={() => setCleanupBannerDismissed(true)}
+                className="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-amber-700 text-xs font-semibold active:scale-95 transition-all">
+                知道了
+              </button>
             </div>
           </div>
         )}

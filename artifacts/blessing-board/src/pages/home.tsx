@@ -93,15 +93,29 @@ const CONTACTS = [
   },
 ];
 
+const COPY_FLASH: Record<string, { bg: string; title: string; sub: string; note?: string }> = {
+  wechat:   { bg: 'rgba(7,193,96,0.95)',   title: '✓ 已复制微信号', sub: 'kangkangcxy',    note: '正在打开微信…' },
+  douyin:   { bg: 'rgba(22,24,35,0.96)',   title: '✓ 已复制抖音号', sub: '78042766270' },
+  kuaishou: { bg: 'rgba(200,75,0,0.95)',   title: '✓ 已复制快手号', sub: 'jinhuoyyds' },
+};
+
 function ContactSection() {
-  const [wechatCopied, setWechatCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const handleClick = (c: typeof CONTACTS[number]) => {
     if (c.key === 'wechat') {
       navigator.clipboard.writeText('kangkangcxy').catch(() => {});
-      setWechatCopied(true);
-      setTimeout(() => setWechatCopied(false), 2500);
+      setCopiedKey('wechat');
+      setTimeout(() => setCopiedKey(null), 2500);
       setTimeout(() => { window.location.href = 'weixin://'; }, 400);
+    } else if (c.key === 'douyin') {
+      navigator.clipboard.writeText('78042766270').catch(() => {});
+      setCopiedKey('douyin');
+      setTimeout(() => setCopiedKey(null), 2000);
+    } else if (c.key === 'kuaishou') {
+      navigator.clipboard.writeText('jinhuoyyds').catch(() => {});
+      setCopiedKey('kuaishou');
+      setTimeout(() => setCopiedKey(null), 2000);
     } else {
       c.action();
     }
@@ -111,7 +125,6 @@ function ContactSection() {
     <div className="rounded-3xl overflow-hidden shadow-xl relative"
       style={{ background: 'linear-gradient(160deg, #1a0a2e 0%, #2d1b4e 50%, #1a1230 100%)' }}>
 
-      {/* Decorative glow orbs */}
       <div className="absolute -top-8 -left-8 w-36 h-36 rounded-full pointer-events-none"
         style={{ background: 'radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 70%)' }} />
       <div className="absolute -bottom-6 -right-6 w-28 h-28 rounded-full pointer-events-none"
@@ -120,20 +133,20 @@ function ContactSection() {
         style={{ background: 'linear-gradient(90deg, transparent, rgba(167,139,250,0.5), transparent)' }} />
 
       <div className="relative z-10 px-5 pt-5 pb-6">
-        {/* Header */}
         <div className="flex items-center gap-3 mb-5">
           <div className="flex flex-col">
             <span className="text-white/40 text-[10px] tracking-[0.2em] font-semibold uppercase">Contact</span>
             <p className="text-white font-black text-lg leading-snug mt-0.5">联系作者</p>
           </div>
-          <div className="ml-auto text-2xl select-none opacity-50">👋</div>
+          <div className="ml-auto text-2xl select-none opacity-50">💻</div>
         </div>
 
-        {/* Platform buttons */}
         <div className="grid grid-cols-2 gap-3">
           {CONTACTS.map(c => {
-            const isWechat = c.key === 'wechat';
-            const showCopied = isWechat && wechatCopied;
+            const flash = COPY_FLASH[c.key];
+            const showFlash = copiedKey === c.key && !!flash;
+            const showId = c.key === 'wechat' || c.key === 'douyin' || c.key === 'kuaishou';
+            const idText = c.key === 'wechat' ? 'kangkangcxy' : c.hint;
             return (
               <button
                 key={c.key}
@@ -141,17 +154,15 @@ function ContactSection() {
                 className="relative flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition-all duration-200 active:scale-[0.96] hover:scale-[1.02] overflow-hidden"
                 style={{ background: c.gradient, color: '#fff' }}
               >
-                {/* Shine */}
                 <div className="absolute inset-x-0 top-0 h-1/2 rounded-t-2xl pointer-events-none"
                   style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.15), transparent)' }} />
 
-                {/* Copied flash overlay for WeChat */}
-                {showCopied && (
+                {showFlash && flash && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl z-20 animate-in fade-in duration-150"
-                    style={{ background: 'rgba(7,193,96,0.95)' }}>
-                    <span className="text-white font-black text-sm">✓ 已复制</span>
-                    <span className="text-white/80 text-[11px] mt-0.5 font-medium">kangkangcxy</span>
-                    <span className="text-white/60 text-[10px] mt-0.5">正在打开微信…</span>
+                    style={{ background: flash.bg }}>
+                    <span className="text-white font-black text-sm">{flash.title}</span>
+                    <span className="text-white/90 text-[11px] mt-0.5 font-mono font-medium">{flash.sub}</span>
+                    {flash.note && <span className="text-white/55 text-[10px] mt-0.5">{flash.note}</span>}
                   </div>
                 )}
 
@@ -159,10 +170,14 @@ function ContactSection() {
                   <div className="flex-shrink-0 opacity-95">{c.icon}</div>
                   <div className="min-w-0">
                     <p className="font-black text-sm leading-none">{c.label}</p>
-                    {isWechat
-                      ? <p className="text-[10px] mt-1 opacity-80 font-mono tracking-wide">kangkangcxy</p>
-                      : <p className="text-[10px] mt-1 opacity-80 font-mono tracking-wide truncate">{c.hint}</p>
-                    }
+                    {showId ? (
+                      <>
+                        <p className="text-[10px] mt-0.5 opacity-85 font-mono tracking-wide truncate">{idText}</p>
+                        <p className="text-[9px] mt-0.5 opacity-45 tracking-wide">点击复制</p>
+                      </>
+                    ) : (
+                      <p className="text-[10px] mt-1 opacity-70 truncate">{c.hint}</p>
+                    )}
                   </div>
                 </div>
               </button>
@@ -289,6 +304,21 @@ export default function Home() {
             </div>
             <div className="mt-3 inline-flex items-center glass px-5 py-1.5 rounded-full">
               <span className="text-sm font-bold text-foreground/70 tracking-widest">by 闫</span>
+            </div>
+          </div>
+
+          {/* ── 班级毕业照 ── */}
+          <div className="rounded-3xl overflow-hidden shadow-xl relative">
+            <img
+              src="/class-photo.jpeg"
+              alt="九（30）班毕业合影"
+              className="w-full object-cover"
+              style={{ height: '220px', objectPosition: 'center 15%' }}
+            />
+            <div className="absolute inset-x-0 bottom-0 pt-10 pb-4 px-5"
+              style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 100%)' }}>
+              <p className="text-white font-black text-sm drop-shadow">📸 九（30）班 · 毕业留影</p>
+              <p className="text-white/60 text-xs mt-0.5">以梦为马，不负韶华</p>
             </div>
           </div>
 

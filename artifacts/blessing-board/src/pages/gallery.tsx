@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'wouter';
 import { useListGalleryItems, getListGalleryItemsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -59,12 +59,18 @@ function UploadModal({ uploadType, onClose }: { uploadType: Tab; onClose: () => 
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="font-black text-lg">申请上传{uploadType === 'photo' ? '照片' : '视频'}</h2>
                 <p className="text-xs text-foreground/50 mt-0.5">上传申请将由管理员审核</p>
               </div>
               <button onClick={onClose} className="glass-btn p-2 rounded-full"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 mb-4">
+              <span className="text-amber-500 text-base mt-0.5 flex-shrink-0">⚠️</span>
+              <p className="text-xs text-amber-700 leading-relaxed">
+                请勿上传内存占用过大的照片或视频，如有需要请联系作者
+              </p>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -158,6 +164,22 @@ function AdminUploadModal({ uploadType, onClose, onSuccess }: { uploadType: Tab;
   );
 }
 
+function SlowNetworkTip({ onClose }: { onClose: () => void }) {
+  useEffect(() => { const t = setTimeout(onClose, 4000); return () => clearTimeout(t); }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-[500] flex items-end justify-center p-4 bg-black/30 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="w-full max-w-sm bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/60 p-6 pb-7 animate-in slide-in-from-bottom-4 duration-300 text-center">
+        <div className="text-4xl mb-3">📡</div>
+        <h2 className="font-black text-lg mb-1.5">正在加载相册</h2>
+        <p className="text-sm text-foreground/60 leading-relaxed">
+          如果网速较慢，照片和视频<br />可能需要加载一会儿，请耐心等待～
+        </p>
+        <button onClick={onClose} className="mt-4 text-xs text-foreground/35 underline-offset-2 underline">我知道了</button>
+      </div>
+    </div>
+  );
+}
+
 export default function Gallery() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -169,6 +191,7 @@ export default function Gallery() {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [requests, setRequests] = useState<GalleryReq[]>([]);
   const [reqLoading, setReqLoading] = useState(false);
+  const [showLoadingTip, setShowLoadingTip] = useState(true);
 
   const { data: allItems = [], isLoading } = useListGalleryItems(
     {}, { query: { queryKey: getListGalleryItemsQueryKey({}), refetchInterval: 10000 } }
@@ -219,6 +242,7 @@ export default function Gallery() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col animate-in fade-in duration-300">
+      {showLoadingTip && <SlowNetworkTip onClose={() => setShowLoadingTip(false)} />}
       <header className="glass-header sticky top-0 z-20 px-4 py-3">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
