@@ -10,6 +10,204 @@ import ThemeModal from '@/components/ThemeModal';
 import FeedbackModal from '@/components/FeedbackModal';
 import { setAdminToken, useIsAdmin } from '@/lib/adminState';
 
+/* ─── Garden illustration with grow animations ─────────────────────────── */
+function GardenDecoration() {
+  return (
+    <div className="w-full overflow-visible pt-3 pb-0 select-none pointer-events-none">
+      <svg viewBox="0 0 320 90" width="100%" height="90" xmlns="http://www.w3.org/2000/svg"
+        style={{ overflow: 'visible' }}>
+        <defs>
+          <style>{`
+            @keyframes bbStemGrow {
+              from { transform: scaleY(0); }
+              to   { transform: scaleY(1); }
+            }
+            @keyframes bbLeafOpen {
+              from { transform: scale(0) rotate(-25deg); opacity: 0; }
+              to   { transform: scale(1) rotate(0deg);  opacity: 1; }
+            }
+            @keyframes bbFlowerBloom {
+              from { transform: scale(0) rotate(-40deg); opacity: 0; }
+              to   { transform: scale(1) rotate(0deg);  opacity: 1; }
+            }
+            .bb-stem {
+              transform-box: fill-box;
+              transform-origin: bottom center;
+              animation: bbStemGrow 0.55s cubic-bezier(0.34,1.2,0.64,1) both;
+            }
+            .bb-leaf {
+              transform-box: fill-box;
+              transform-origin: center;
+              animation: bbLeafOpen 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+            }
+            .bb-flower {
+              transform-box: fill-box;
+              transform-origin: center;
+              animation: bbFlowerBloom 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+            }
+          `}</style>
+        </defs>
+
+        {/* ── subtle ground line ── */}
+        <path d="M0,87 Q80,85 160,86 Q240,87 320,85" stroke="#86c84a" strokeWidth="1.5"
+          fill="none" opacity="0.22" />
+
+        {/* ════ Plant A — tall tulip (x≈36) ════ */}
+        {/* stem */}
+        <path className="bb-stem" style={{ animationDelay:'0s' }}
+          d="M36,87 C34,72 38,54 36,36 C34,22 36,12 36,12"
+          stroke="#4a7c22" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        {/* leaf left at ~y60 */}
+        <path className="bb-leaf" style={{ animationDelay:'0.28s' }}
+          d="M36,62 C26,56 14,60 10,54 C18,46 32,52 36,62 Z"
+          fill="#68a838" />
+        {/* leaf right at ~y44 */}
+        <path className="bb-leaf" style={{ animationDelay:'0.38s' }}
+          d="M36,44 C46,38 58,42 62,37 C56,30 42,36 36,44 Z"
+          fill="#5a9630" />
+        {/* tulip — 3 petals wrapping upward */}
+        <g className="bb-flower" style={{ animationDelay:'0.56s' }}>
+          <path d="M36,20 C30,16 28,8 30,4 C32,0 36,2 36,12 C36,2 40,0 42,4 C44,8 42,16 36,20 Z"
+            fill="#fce7f3" />
+          <path d="M36,20 C28,18 24,10 27,5 C29,1 34,3 36,12 Z" fill="#f9a8d4" />
+          <path d="M36,20 C44,18 48,10 45,5 C43,1 38,3 36,12 Z" fill="#f472b6" />
+        </g>
+
+        {/* ════ Plant B — short daisy (x≈72) ════ */}
+        <path className="bb-stem" style={{ animationDelay:'0.1s' }}
+          d="M72,87 C70,80 74,72 72,65"
+          stroke="#4a7c22" strokeWidth="2" fill="none" strokeLinecap="round" />
+        {/* leaf left */}
+        <path className="bb-leaf" style={{ animationDelay:'0.32s' }}
+          d="M72,74 C62,68 53,72 50,67 C57,60 70,66 72,74 Z"
+          fill="#86c84a" />
+        {/* 6-petal daisy at y=60 */}
+        <g className="bb-flower" style={{ animationDelay:'0.55s' }}>
+          <g transform="translate(72,59)">
+            {[0,60,120,180,240,300].map(a => (
+              <path key={a} transform={`rotate(${a})`}
+                d="M0,0 Q3.5,-7 0,-14 Q-3.5,-7 0,0"
+                fill="#fde68a" />
+            ))}
+            <circle r="4.5" fill="#f97316" />
+            <circle r="2" fill="#c2410c" />
+          </g>
+        </g>
+
+        {/* ════ Plant C — tall lavender daisy (x≈122) ════ */}
+        <path className="bb-stem" style={{ animationDelay:'0.18s' }}
+          d="M122,87 C120,70 124,50 122,32 C120,20 122,12 122,12"
+          stroke="#4a7c22" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        <path className="bb-leaf" style={{ animationDelay:'0.4s' }}
+          d="M122,60 C110,54 98,58 94,52 C102,44 118,50 122,60 Z"
+          fill="#68a838" />
+        <path className="bb-leaf" style={{ animationDelay:'0.5s' }}
+          d="M122,40 C134,34 146,38 150,33 C142,26 128,32 122,40 Z"
+          fill="#5a9630" />
+        {/* 8-petal lavender at y=9 */}
+        <g className="bb-flower" style={{ animationDelay:'0.65s' }}>
+          <g transform="translate(122,9)">
+            {[0,45,90,135,180,225,270,315].map(a => (
+              <path key={a} transform={`rotate(${a})`}
+                d="M0,0 Q3,-6.5 0,-13 Q-3,-6.5 0,0"
+                fill="#c4b5fd" />
+            ))}
+            <circle r="5" fill="#fbbf24" />
+            <circle r="2.5" fill="#d97706" />
+          </g>
+        </g>
+
+        {/* ════ Plant D — sunflower (x≈172) ════ */}
+        <path className="bb-stem" style={{ animationDelay:'0.26s' }}
+          d="M172,87 C170,70 174,50 172,32 C170,20 172,14 172,14"
+          stroke="#4a7c22" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        <path className="bb-leaf" style={{ animationDelay:'0.46s' }}
+          d="M172,62 C160,56 148,60 144,54 C152,46 168,52 172,62 Z"
+          fill="#68a838" />
+        <path className="bb-leaf" style={{ animationDelay:'0.54s' }}
+          d="M172,44 C184,38 196,42 200,37 C192,30 178,36 172,44 Z"
+          fill="#5a9630" />
+        {/* 12-petal sunflower at y=10 */}
+        <g className="bb-flower" style={{ animationDelay:'0.72s' }}>
+          <g transform="translate(172,10)">
+            {[0,30,60,90,120,150,180,210,240,270,300,330].map(a => (
+              <path key={a} transform={`rotate(${a})`}
+                d="M0,0 Q3.5,-7 0,-15 Q-3.5,-7 0,0"
+                fill="#fcd34d" />
+            ))}
+            <circle r="6.5" fill="#92400e" />
+            <circle r="4" fill="#78350f" />
+          </g>
+        </g>
+
+        {/* ════ Plant E — medium rose-pink (x≈214) ════ */}
+        <path className="bb-stem" style={{ animationDelay:'0.34s' }}
+          d="M214,87 C212,78 216,64 214,52"
+          stroke="#4a7c22" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path className="bb-leaf" style={{ animationDelay:'0.54s' }}
+          d="M214,68 C204,62 194,66 190,61 C197,54 212,60 214,68 Z"
+          fill="#86c84a" />
+        {/* 5-petal at y=46 */}
+        <g className="bb-flower" style={{ animationDelay:'0.76s' }}>
+          <g transform="translate(214,46)">
+            {[0,72,144,216,288].map(a => (
+              <path key={a} transform={`rotate(${a})`}
+                d="M0,0 Q4,-7 0,-14 Q-4,-7 0,0"
+                fill="#fca5a5" />
+            ))}
+            <circle r="4.5" fill="#fbbf24" />
+            <circle r="2" fill="#d97706" />
+          </g>
+        </g>
+
+        {/* ════ Right leaf cluster (x≈248–300) ════ */}
+        {/* branch 1 — arching left */}
+        <path className="bb-stem" style={{ animationDelay:'0.44s' }}
+          d="M256,87 C252,78 246,68 240,60"
+          stroke="#4a7c22" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path className="bb-leaf" style={{ animationDelay:'0.62s' }}
+          d="M240,60 C228,52 218,56 216,50 C224,42 238,50 240,60 Z"
+          fill="#86c84a" />
+        {/* branch 2 — arching right */}
+        <path className="bb-stem" style={{ animationDelay:'0.5s' }}
+          d="M272,87 C276,76 282,64 285,54"
+          stroke="#4a7c22" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path className="bb-leaf" style={{ animationDelay:'0.68s' }}
+          d="M285,54 C297,46 307,50 310,45 C304,38 290,44 285,54 Z"
+          fill="#68a838" />
+        {/* branch 3 — straight up with side leaves */}
+        <path className="bb-stem" style={{ animationDelay:'0.56s' }}
+          d="M288,87 C287,78 288,68 288,60"
+          stroke="#4a7c22" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path className="bb-leaf" style={{ animationDelay:'0.72s' }}
+          d="M288,64 C300,58 308,62 312,58 C306,52 292,58 288,64 Z"
+          fill="#5a9630" />
+        <path className="bb-leaf" style={{ animationDelay:'0.74s' }}
+          d="M288,68 C276,62 268,66 264,62 C270,56 286,62 288,68 Z"
+          fill="#86c84a" />
+        {/* mini tulip bud on branch 2 */}
+        <g className="bb-flower" style={{ animationDelay:'0.9s' }}>
+          <path transform="translate(285,49)"
+            d="M0,6 C-4,4 -5,-2 -3,-6 C-1,-9 0,-8 0,0 C0,-8 1,-9 3,-6 C5,-2 4,4 0,6 Z"
+            fill="#fce7f3" />
+          <path transform="translate(285,49)"
+            d="M0,6 C-5,4 -6,-2 -4,-7 C-2,-10 0,-8 0,0 Z" fill="#f9a8d4" />
+          <path transform="translate(285,49)"
+            d="M0,6 C5,4 6,-2 4,-7 C2,-10 0,-8 0,0 Z" fill="#ec4899" />
+        </g>
+
+        {/* ════ Small grass blades scattered ════ */}
+        {([10,92,148,200,244,308] as number[]).map((x,i) => (
+          <path key={x} className="bb-stem"
+            style={{ animationDelay: `${0.04*i}s` }}
+            d={`M${x},87 C${x-3},82 ${x-2},78 ${x-1},74`}
+            stroke="#86c84a" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 function useElapsed(examDate: Date) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -279,32 +477,8 @@ export default function Home() {
       <div className="min-h-[100dvh] flex flex-col items-center px-4 py-8 pb-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="max-w-lg w-full mx-auto space-y-4">
 
-          {/* ── Decorative top banner ── */}
-          <div className="relative flex flex-col items-center pt-2 pb-1 select-none pointer-events-none overflow-hidden">
-            {/* Floating petals row */}
-            <div className="flex items-end justify-center gap-2 mb-2">
-              {[
-                { e: '🌿', s: { fontSize: '1.5rem', opacity: 0.7, transform: 'rotate(-18deg) translateY(4px)' } },
-                { e: '🌸', s: { fontSize: '2rem',   opacity: 0.85 } },
-                { e: '🌼', s: { fontSize: '1.6rem', opacity: 0.8,  transform: 'translateY(-2px)' } },
-                { e: '🎓', s: { fontSize: '2.2rem', opacity: 1 } },
-                { e: '🌼', s: { fontSize: '1.6rem', opacity: 0.8,  transform: 'translateY(-2px)' } },
-                { e: '🌸', s: { fontSize: '2rem',   opacity: 0.85, transform: 'scaleX(-1)' } },
-                { e: '🌿', s: { fontSize: '1.5rem', opacity: 0.7,  transform: 'rotate(18deg) translateY(4px)' } },
-              ].map((item, i) => (
-                <span key={i} style={item.s}>{item.e}</span>
-              ))}
-            </div>
-            {/* Vine / leaf strip */}
-            <div className="flex items-center justify-center gap-1 opacity-50">
-              {['🍃','✿','🍃','✿','🍃','✿','🍃','✿','🍃'].map((ch, i) => (
-                <span key={i} className="text-[13px]"
-                  style={{ transform: i % 2 === 0 ? 'rotate(-15deg)' : 'rotate(15deg)', color: i % 2 === 0 ? '#4ade80' : '#f9a8d4' }}>
-                  {ch}
-                </span>
-              ))}
-            </div>
-          </div>
+          {/* ── Garden illustration ── */}
+          <GardenDecoration />
 
           {/* ── Header ── */}
           <div className="text-center py-2">
