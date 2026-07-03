@@ -279,6 +279,33 @@ export default function Home() {
       <div className="min-h-[100dvh] flex flex-col items-center px-4 py-8 pb-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="max-w-lg w-full mx-auto space-y-4">
 
+          {/* ── Decorative top banner ── */}
+          <div className="relative flex flex-col items-center pt-2 pb-1 select-none pointer-events-none overflow-hidden">
+            {/* Floating petals row */}
+            <div className="flex items-end justify-center gap-2 mb-2">
+              {[
+                { e: '🌿', s: { fontSize: '1.5rem', opacity: 0.7, transform: 'rotate(-18deg) translateY(4px)' } },
+                { e: '🌸', s: { fontSize: '2rem',   opacity: 0.85 } },
+                { e: '🌼', s: { fontSize: '1.6rem', opacity: 0.8,  transform: 'translateY(-2px)' } },
+                { e: '🎓', s: { fontSize: '2.2rem', opacity: 1 } },
+                { e: '🌼', s: { fontSize: '1.6rem', opacity: 0.8,  transform: 'translateY(-2px)' } },
+                { e: '🌸', s: { fontSize: '2rem',   opacity: 0.85, transform: 'scaleX(-1)' } },
+                { e: '🌿', s: { fontSize: '1.5rem', opacity: 0.7,  transform: 'rotate(18deg) translateY(4px)' } },
+              ].map((item, i) => (
+                <span key={i} style={item.s}>{item.e}</span>
+              ))}
+            </div>
+            {/* Vine / leaf strip */}
+            <div className="flex items-center justify-center gap-1 opacity-50">
+              {['🍃','✿','🍃','✿','🍃','✿','🍃','✿','🍃'].map((ch, i) => (
+                <span key={i} className="text-[13px]"
+                  style={{ transform: i % 2 === 0 ? 'rotate(-15deg)' : 'rotate(15deg)', color: i % 2 === 0 ? '#4ade80' : '#f9a8d4' }}>
+                  {ch}
+                </span>
+              ))}
+            </div>
+          </div>
+
           {/* ── Header ── */}
           <div className="text-center py-2">
             <h1
@@ -425,8 +452,8 @@ export default function Home() {
             </div>
           </button>
 
-          {/* ── Online devices ── */}
-          {devices.length > 0 && (
+          {/* ── Online devices (admin only) ── */}
+          {isAdmin && devices.length > 0 && (
             <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
