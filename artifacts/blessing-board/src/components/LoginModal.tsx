@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { X, Phone, Lock, User, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Phone, Lock, User, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function getForumToken(): string | null { try { return localStorage.getItem('_ft'); } catch { return null; } }
@@ -59,88 +59,122 @@ export default function LoginModal({ onClose, onLogin }: Props) {
 
   return (
     <div className="fixed inset-0 z-[500] flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-md" onClick={onClose} />
+      {/* Non-dismissible backdrop */}
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-md" />
 
-      <div className="relative w-full max-w-sm mx-4 bg-white/95 backdrop-blur-3xl rounded-t-[2rem] sm:rounded-[2rem] border border-white/60 shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 duration-400 sm:duration-200">
-        {/* Branding header */}
-        <div className="relative px-6 pt-7 pb-6 overflow-hidden"
-          style={{ background: 'linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #fbbf24 100%)' }}>
-          <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/15" />
-          <div className="absolute -left-3 bottom-0 w-16 h-16 rounded-full bg-white/10" />
-          <div className="relative z-10 flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-1.5 mb-2">
-                <Sparkles className="w-4 h-4 text-white/80" />
-                <span className="text-white/80 text-xs font-bold tracking-wider">九（30）班 · 专属论坛</span>
-              </div>
-              <p className="text-white font-black text-2xl leading-tight">
-                {tab === 'login' ? '欢迎回来 👋' : '加入大家庭 🎉'}
-              </p>
-              <p className="text-white/70 text-xs mt-1">请登录以参与班级讨论</p>
-            </div>
-            <button onClick={onClose} className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors flex-shrink-0">
-              <X className="w-4 h-4 text-white" />
-            </button>
+      <div className="relative w-full max-w-sm mx-4 rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 duration-400 sm:duration-200"
+        style={{ background: 'linear-gradient(160deg, #0c0e1a 0%, #12103a 50%, #0e1f3a 100%)' }}>
+
+        {/* Decorative rings — same as countdown card */}
+        <div className="absolute -top-10 -right-10 w-44 h-44 rounded-full border border-white/[0.06] pointer-events-none" />
+        <div className="absolute -top-4 -right-4 w-28 h-28 rounded-full border border-white/[0.04] pointer-events-none" />
+        <div className="absolute -bottom-14 -left-14 w-52 h-52 rounded-full border border-white/[0.05] pointer-events-none" />
+        {/* Amber glow */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-20 pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse, rgba(251,191,36,0.12) 0%, transparent 70%)' }} />
+        {/* Bokeh dots */}
+        <div className="absolute top-5 left-8 w-1.5 h-1.5 rounded-full bg-amber-400/25 pointer-events-none" />
+        <div className="absolute top-10 right-14 w-1 h-1 rounded-full bg-violet-400/30 pointer-events-none" />
+        <div className="absolute bottom-16 left-1/3 w-1 h-1 rounded-full bg-sky-400/25 pointer-events-none" />
+
+        {/* Header */}
+        <div className="relative z-10 px-6 pt-7 pb-5">
+          <div className="flex items-center gap-1.5 mb-2">
+            <span className="text-amber-400/70 text-xs font-bold tracking-wider">✦ 九（30）班 · 专属论坛</span>
           </div>
+          <p className="text-white font-black text-2xl leading-tight">
+            {tab === 'login' ? '欢迎回来 👋' : '加入大家庭 🎉'}
+          </p>
+          <p className="text-white/45 text-xs mt-1">请登录以参与班级讨论</p>
         </div>
 
         {/* Tabs */}
-        <div className="flex mx-5 mt-5 mb-4 bg-black/5 rounded-2xl p-1">
+        <div className="flex mx-5 mb-4 rounded-2xl p-1" style={{ background: 'rgba(255,255,255,0.07)' }}>
           {(['login', 'register'] as Tab[]).map(t => (
             <button key={t} onClick={() => { setTab(t); setErr(''); }}
-              className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 ${tab === t ? 'bg-white shadow text-foreground' : 'text-foreground/50'}`}>
+              className="flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-200"
+              style={tab === t
+                ? { background: 'rgba(255,255,255,0.12)', color: '#fff', backdropFilter: 'blur(8px)' }
+                : { color: 'rgba(255,255,255,0.35)' }}>
               {t === 'login' ? '登录账号' : '注册账号'}
             </button>
           ))}
         </div>
 
-        <div className="px-5 pb-6">
+        <div className="px-5 pb-6 relative z-10">
           {tab === 'login' ? (
             <form onSubmit={handleLogin} className="space-y-3">
               <div className="relative">
-                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/30" />
-                <input className="forum-input pl-10" type="tel" placeholder="手机号" value={phone} onChange={e => setPhone(e.target.value)} required autoComplete="tel" />
+                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25" />
+                <input
+                  className="w-full pl-10 pr-4 h-12 rounded-2xl text-sm text-white placeholder-white/30 outline-none focus:ring-2 focus:ring-amber-400/40 transition-all"
+                  style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}
+                  type="tel" placeholder="手机号" value={phone} onChange={e => setPhone(e.target.value)} required autoComplete="tel" />
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/30" />
-                <input className="forum-input pl-10 pr-10" type={showPwd ? 'text' : 'password'} placeholder="密码" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
-                <button type="button" onClick={() => setShowPwd(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/30">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25" />
+                <input
+                  className="w-full pl-10 pr-10 h-12 rounded-2xl text-sm text-white placeholder-white/30 outline-none focus:ring-2 focus:ring-amber-400/40 transition-all"
+                  style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}
+                  type={showPwd ? 'text' : 'password'} placeholder="密码" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
+                <button type="button" onClick={() => setShowPwd(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30">
                   {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {err && <p className="text-xs text-red-500 text-center">{err}</p>}
-              <Button type="submit" className="w-full h-12 rounded-2xl font-bold text-base" disabled={loading}>
-                {loading ? '登录中...' : '登录'}
-              </Button>
+              {err && <p className="text-xs text-red-400 text-center">{err}</p>}
+              <button type="submit" disabled={loading}
+                className="w-full h-12 rounded-2xl font-black text-base transition-all duration-200 active:scale-[0.98] disabled:opacity-60"
+                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #fcd34d 100%)', color: '#1a0a00', boxShadow: '0 4px 20px rgba(251,191,36,0.35)' }}>
+                {loading ? '登录中…' : '登 录'}
+              </button>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/30" />
-                  <input className="forum-input pl-9" placeholder="真实姓名" value={realName} onChange={e => setRealName(e.target.value)} required />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25" />
+                  <input
+                    className="w-full pl-9 pr-3 h-12 rounded-2xl text-sm text-white placeholder-white/30 outline-none focus:ring-2 focus:ring-amber-400/40 transition-all"
+                    style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}
+                    placeholder="真实姓名" value={realName} onChange={e => setRealName(e.target.value)} required />
                 </div>
-                <input className="forum-input" placeholder="昵称（可选）" value={nickname} onChange={e => setNickname(e.target.value)} />
+                <input
+                  className="w-full px-3 h-12 rounded-2xl text-sm text-white placeholder-white/30 outline-none focus:ring-2 focus:ring-amber-400/40 transition-all"
+                  style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}
+                  placeholder="昵称（可选）" value={nickname} onChange={e => setNickname(e.target.value)} />
               </div>
               <div className="relative">
-                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/30" />
-                <input className="forum-input pl-10" type="tel" placeholder="手机号" value={phone} onChange={e => setPhone(e.target.value)} required autoComplete="tel" />
+                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25" />
+                <input
+                  className="w-full pl-10 pr-4 h-12 rounded-2xl text-sm text-white placeholder-white/30 outline-none focus:ring-2 focus:ring-amber-400/40 transition-all"
+                  style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}
+                  type="tel" placeholder="手机号" value={phone} onChange={e => setPhone(e.target.value)} required autoComplete="tel" />
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/30" />
-                <input className="forum-input pl-10 pr-10" type={showPwd ? 'text' : 'password'} placeholder="设置密码" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
-                <button type="button" onClick={() => setShowPwd(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/30">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25" />
+                <input
+                  className="w-full pl-10 pr-10 h-12 rounded-2xl text-sm text-white placeholder-white/30 outline-none focus:ring-2 focus:ring-amber-400/40 transition-all"
+                  style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}
+                  type={showPwd ? 'text' : 'password'} placeholder="设置密码" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
+                <button type="button" onClick={() => setShowPwd(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30">
                   {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {err && <p className="text-xs text-red-500 text-center">{err}</p>}
-              <Button type="submit" className="w-full h-12 rounded-2xl font-bold text-base" disabled={loading}>
-                {loading ? '注册中...' : '注册并加入'}
-              </Button>
+              {err && <p className="text-xs text-red-400 text-center">{err}</p>}
+              <button type="submit" disabled={loading}
+                className="w-full h-12 rounded-2xl font-black text-base transition-all duration-200 active:scale-[0.98] disabled:opacity-60"
+                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #fcd34d 100%)', color: '#1a0a00', boxShadow: '0 4px 20px rgba(251,191,36,0.35)' }}>
+                {loading ? '注册中…' : '注册并加入'}
+              </button>
             </form>
           )}
 
-          <button onClick={onClose} className="w-full mt-3 py-2 text-xs text-foreground/35 hover:text-foreground/60 transition-colors">
+          {/* 唯一关闭方式 */}
+          <button onClick={onClose}
+            className="w-full mt-4 py-2 text-xs font-medium transition-colors"
+            style={{ color: 'rgba(255,255,255,0.28)' }}
+            onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}
+            onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.28)')}>
             稍后再说，先浏览
           </button>
         </div>

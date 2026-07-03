@@ -154,8 +154,8 @@ router.get("/forum/online", (_req: Request, res: Response) => {
 router.post("/forum/heartbeat", (req: Request, res: Response) => {
   const payload = verifyUserToken(req);
   if (!payload) { res.status(401).json({ error: "请先登录" }); return; }
-  const lat = typeof req.body.lat === "number" ? req.body.lat : undefined;
-  const lng = typeof req.body.lng === "number" ? req.body.lng : undefined;
+  const lat = typeof req.body?.lat === "number" ? req.body.lat : undefined;
+  const lng = typeof req.body?.lng === "number" ? req.body.lng : undefined;
   onlineUsers.set(payload.userId, { nickname: payload.nickname, realName: payload.realName, lastSeen: Date.now(), lat, lng });
   res.json({ status: "ok" });
 });

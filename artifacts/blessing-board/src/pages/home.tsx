@@ -38,17 +38,18 @@ function DeviceIcon({ name }: { name: string }) {
   return <Globe className="w-3.5 h-3.5 text-primary/60" />;
 }
 
-// ── Social accounts (replace placeholders with real IDs) ────────────
+// ── Social accounts ────────────────────────────────────────────────
+const AppIcon = ({ src, alt }: { src: string; alt: string }) => (
+  <img src={src} alt={alt} className="w-7 h-7 flex-shrink-0"
+    style={{ filter: 'brightness(0) invert(1)', objectFit: 'contain' }} />
+);
+
 const CONTACTS = [
   {
     key: 'wechat',
     label: '微信',
     hint: '点击复制微信号',
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
-        <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-5.972 2.975-7.98 1.58-1.088 3.485-1.664 5.47-1.664.17 0 .335.013.5.02C17.17 4.31 13.235 2.188 8.69 2.188zm-1.47 4.03a1.03 1.03 0 1 1 0 2.059 1.03 1.03 0 0 1 0-2.06zm4.5 0a1.03 1.03 0 1 1 0 2.059 1.03 1.03 0 0 1 0-2.06zm6.342 1.018c-4.084 0-7.4 2.75-7.4 6.14 0 3.392 3.316 6.14 7.4 6.14.77 0 1.516-.106 2.214-.3a.67.67 0 0 1 .557.076l1.484.87a.253.253 0 0 0 .13.042c.125 0 .226-.1.226-.228 0-.057-.023-.108-.038-.165l-.304-1.154a.457.457 0 0 1 .166-.518C23.062 18.85 24 17.294 24 15.577c0-3.39-3.316-6.14-7.4-6.14h-.037zm-2.47 3.41a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.94 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/>
-      </svg>
-    ),
+    icon: <AppIcon src="/icon-wechat.svg" alt="WeChat" />,
     gradient: 'linear-gradient(135deg, #07c160 0%, #1aad19 100%)',
     action: () => {
       navigator.clipboard.writeText('kangkangcxy').catch(() => {});
@@ -59,11 +60,7 @@ const CONTACTS = [
     key: 'qq',
     label: 'QQ',
     hint: '点击跳转QQ添加',
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
-        <path d="M21.395 15.035a39.548 39.548 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.69C19.527 4.307 16.26 0 11.999 0 7.74 0 4.472 4.307 4.472 9.386c0 .124.012.642.013.676L3.406 12.77a39.52 39.52 0 0 0-.804 2.264C1.198 19.01 1.643 21 2.717 21c.814 0 1.876-1.023 2.642-2.98.268.898.668 1.72 1.182 2.408C5.673 20.796 5 21.57 5 22.5 5 23.328 5.672 24 6.5 24h11c.828 0 1.5-.672 1.5-1.5 0-.93-.673-1.704-1.541-2.072.514-.688.914-1.51 1.182-2.408.766 1.957 1.828 2.98 2.642 2.98 1.074 0 1.519-1.99.112-5.965z"/>
-      </svg>
-    ),
+    icon: <AppIcon src="/icon-qq.svg" alt="QQ" />,
     gradient: 'linear-gradient(135deg, #12B7F5 0%, #1296db 100%)',
     action: () => { window.open('https://qm.qq.com/q/HyqwEBzsk0', '_blank'); },
   },
@@ -71,11 +68,7 @@ const CONTACTS = [
     key: 'douyin',
     label: '抖音',
     hint: '78042766270',
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
-        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.75a8.2 8.2 0 0 0 4.79 1.53V6.84a4.85 4.85 0 0 1-1.02-.15z"/>
-      </svg>
-    ),
+    icon: <AppIcon src="/icon-douyin.svg" alt="抖音" />,
     gradient: 'linear-gradient(135deg, #161823 0%, #fe2c55 100%)',
     action: () => { navigator.clipboard.writeText('78042766270').catch(() => {}); },
   },
@@ -83,11 +76,7 @@ const CONTACTS = [
     key: 'kuaishou',
     label: '快手',
     hint: 'jinhuoyyds',
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
-        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm4.5 16.5h-2.25v-4.875L9 16.5H6.75V7.5H9v4.875l5.25-4.875H16.5v9z"/>
-      </svg>
-    ),
+    icon: <AppIcon src="/icon-kuaishou.svg" alt="快手" />,
     gradient: 'linear-gradient(135deg, #ff7903 0%, #f03e00 100%)',
     action: () => { navigator.clipboard.writeText('jinhuoyyds').catch(() => {}); },
   },
